@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cdrai.top — 自己的插件自己写 | 99% 代码由 AI 编写的 CorelDRAW 插件生态</title>
+  <meta name="description" content="把阿杰知识库丢给任何能聊天的 AI，不懂代码也能一键写出 CorelDRAW 插件。99% 代码由 AI 编写，运行时与 23+ 插件全面开源。官网：cdrai.top" />
+  <meta name="keywords" content="CorelDRAW插件,CDR插件,AI写插件,阿杰插件,cdrai.top,知识库,JSON插件,开源插件" />
+  <meta property="og:title" content="cdrai.top · 自己的插件自己写（99% 代码由 AI 编写）" />
+  <meta property="og:description" content="知识库 + 任何聊天 AI = 你的专属 CorelDRAW 插件。不懂代码也能写！" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23061333'/%3E%3Cpath d='M18 46 L32 16 L46 46' stroke='%2338bdf8' fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%232563eb'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+
+  <!-- 顶部公告条 -->
+  <div class="announce-bar" id="announceBar">
+    <div class="container announce-inner">
+      <span class="pulse-dot"></span>
+      <span id="announceText">开源啦！运行时 + 宿主 + 23 款插件 + AI 知识库全部 MIT 开源</span>
+      <a href="#download" class="announce-link">立即查看 →</a>
+      <button class="announce-close" id="announceClose" aria-label="关闭公告">✕</button>
+    </div>
+  </div>
+
+  <!-- 导航栏 -->
+  <header class="site-nav" id="siteNav">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-logo">
+          <svg viewBox="0 0 40 40" width="34" height="34"><polygon points="20,2 37,11.5 37,28.5 20,38 3,28.5 3,11.5" fill="rgba(37,99,235,.22)" stroke="#38bdf8" stroke-width="1.6"/><path d="M13 28 L20 12 L27 28" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="24" r="2.5" fill="#60a5fa"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong id="brandName">cdrai.top</strong>
+          <small id="brandSub">阿杰 AI 插件生态</small>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks"></nav>
+      <div class="nav-actions">
+        <a href="#" class="icon-link" id="navGithub" target="_blank" rel="noopener" title="GitHub 开源仓库">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.15c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="downloads/cdrai-ajie-v1.27-setup.exe" download class="btn btn-sm btn-primary nav-dl-btn" id="navDlBtn">⬇ 立即下载</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <canvas id="heroCanvas" class="hero-canvas"></canvas>
+      <div class="hero-glow glow-a"></div>
+      <div class="hero-glow glow-b"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="hero-badge" id="heroBadge"><span class="pulse-dot"></span><span id="heroBadgeText">CorelDRAW 2025 / 2026 通用 · 运行时 v1.27 全面开源</span></div>
+          <h1 class="hero-title">
+            <span id="heroTitle1">自己的插件，</span><br/>
+            <span class="grad-text" id="heroTitle2">自己写。</span>
+          </h1>
+
+          <div class="percent-banner" id="percentBanner">
+            <div class="percent-ring-wrap">
+              <svg class="percent-ring" viewBox="0 0 120 120" width="108" height="108">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(56,189,248,.13)" stroke-width="9"/>
+                <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/>
+                <defs>
+                  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#38bdf8"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="ring-center"><strong id="bigPercentNum">99</strong><span>%</span></div>
+            </div>
+            <div class="percent-meta">
+              <div class="percent-label" id="percentLabel">代码由 AI 编写</div>
+              <button class="one-percent-btn" id="onePercentBtn" type="button">
+                <span>剩下 1% 是什么？</span><span class="arrow">→</span>
+              </button>
+              <div class="one-percent-tip" id="onePercentTip">
+                <span class="tip-spark">✦</span> <span id="onePercentTipText">剩下 1% = 你的一句想法。不用写一行代码，说出需求就够了！</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="hero-subtitle" id="heroSubtitle">把一份知识库丢给任何能聊天的 AI，说出你想要的功能，就能一键拿回可直接拖进 CorelDRAW 运行的插件。不懂 C#？不懂代码？都没关系。</p>
+
+          <div class="hero-ctas">
+            <a href="downloads/cdrai-ajie-v1.27-setup.exe" download class="btn btn-lg btn-primary btn-glow" id="ctaPrimary">
+              <span class="btn-icon">⬇</span><span id="ctaPrimaryText">免费下载一键安装器</span>
+            </a>
+            <a href="downloads/cdrai-ajie-v1.27-full.zip" download class="btn btn-lg btn-outline" id="ctaSecondary">
+              <span id="ctaSecondaryText">下载完整绿色包 .zip</span>
+            </a>
+            <a href="downloads/ajie-knowledge-base.md" download class="btn btn-lg btn-ghost" id="ctaKb">
+              <span class="md-tag">MD</span><span id="ctaKbText">下载 AI 知识库</span>
+            </a>
+          </div>
+
+          <div class="hero-chips">
+            <span>✓ C# 5 内存编译</span>
+            <span>✓ 无需装 VS 环境</span>
+            <span>✓ 支持 DeepSeek / Kimi / 豆包 / 元宝</span>
+            <span>✓ MIT 全开源</span>
+          </div>
+        </div>
+
+        <!-- 右侧实时 CDR 互动卡片 -->
+        <div class="hero-demo-wrap reveal" style="transition-delay:.12s">
+          <div class="demo-window tech-card">
+            <div class="demo-titlebar">
+              <div class="win-dots"><i></i><i></i><i></i></div>
+              <span class="demo-title">CorelDRAW 2026 · 阿杰 AI 工具箱</span>
+              <span class="live-pill"><i></i>LIVE 可点击体验</span>
+            </div>
+            <div class="demo-toolbar">
+              <span class="tb-label">试试让 AI 干活：</span>
+              <button class="tb-btn active" data-hero-act="align">⌗ 对齐</button>
+              <button class="tb-btn" data-hero-act="circle">🔢 编号圆</button>
+              <button class="tb-btn" data-hero-act="color">🎨 改科技蓝</button>
+              <button class="tb-btn" data-hero-act="border">🖼 加红框</button>
+              <button class="tb-btn tb-reset" data-hero-act="reset">↺</button>
+            </div>
+            <div class="demo-canvas-wrap">
+              <canvas id="heroCanvasSim" width="600" height="330"></canvas>
+              <div class="demo-ruler-h"></div>
+            </div>
+            <div class="demo-terminal" id="heroTerm">
+              <div><span class="t-time">[12:00:01]</span> <span class="t-ai">AI</span> 已加载知识库契约 · 编译器 C# 5</div>
+              <div><span class="t-time">[12:00:02]</span> <span class="t-ok">OK</span> 点击上方按钮，立即模拟插件效果</div>
+            </div>
+          </div>
+          <div class="floating-badge fb-1">⚡ 3 秒内存编译</div>
+          <div class="floating-badge fb-2">🤖 99% 代码 AI 写</div>
+        </div>
+      </div>
+      <div class="container stats-strip reveal" id="statsStrip"></div>
+    </section>
+
+    <!-- 4 步流程 -->
+    <section class="section flow-section" id="flow">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="sec-eyebrow">HOW IT WORKS</span>
+          <h2>不写一行代码，只要 <span class="grad-text">4 步</span></h2>
+          <p>知识库负责「教会 AI 怎么写」，聊天 AI 负责「99% 的编码」，你只负责「说出想要什么」。</p>
+        </div>
+        <div class="flow-grid">
+          <div class="flow-card tech-card reveal">
+            <div class="flow-num">01</div><div class="flow-icon">📥</div>
+            <h3>下载知识库 .md</h3>
+            <p>一个 127KB 的自包含文件，内含插件契约、C#5 规范、API 真值和全部避坑经验。</p>
+            <a href="downloads/ajie-knowledge-base.md" download class="flow-link">下载知识库文件 →</a>
+          </div>
+          <div class="flow-card tech-card reveal" style="transition-delay:.06s">
+            <div class="flow-num">02</div><div class="flow-icon">🤖</div>
+            <h3>丢给任何聊天 AI</h3>
+            <p>DeepSeek、Kimi、豆包、元宝、ChatGPT、Claude 都行，上传 .md 文件或粘贴全文。</p>
+            <span class="flow-link muted">不挑模型 · 网页版即可</span>
+          </div>
+          <div class="flow-card tech-card reveal" style="transition-delay:.12s">
+            <div class="flow-num">03</div><div class="flow-icon">💬</div>
+            <h3>大白话说出需求</h3>
+            <p>“帮我写个编号圆，起始 1、每行 10 个……” AI 直接吐出一个三键 JSON。</p>
+            <a href="#workshop" class="flow-link">用提示词工坊生成 →</a>
+          </div>
+          <div class="flow-card tech-card reveal" style="transition-delay:.18s">
+            <div class="flow-num">04</div><div class="flow-icon">🚀</div>
+            <h3>拖进 CDR 直接用</h3>
+            <p>放进 <code>orc\ai</code> 或用「插件导入」拖入，3 秒内存编译，立刻拥有新工具。</p>
+            <a href="#download" class="flow-link">查看安装目录 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 实验室：一句话造插件 -->
+    <section class="section lab-section" id="lab">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="sec-eyebrow">AI PLUGIN LAB · 强交互实验</span>
+          <h2 id="labTitle">一句话，丢给 AI，拿回一个插件</h2>
+          <p id="labSubtitle">模拟「投喂知识库 → AI 写代码 → 内存编译 → 插件运行」全过程。这里生成的 JSON <b>在 CorelDRAW 里真的能跑</b>，可直接下载！</p>
+        </div>
+
+        <div class="lab-grid tech-card reveal">
+          <!-- 左栏 -->
+          <div class="lab-left">
+            <div class="step-title"><span>1</span> 选择你想投喂的 AI（不挑模型）</div>
+            <div class="ai-chips" id="aiChips">
+              <button class="ai-chip active" data-ai="DeepSeek" data-color="#4d6bfe">DeepSeek</button>
+              <button class="ai-chip" data-ai="豆包" data-color="#38bdf8">豆包</button>
+              <button class="ai-chip" data-ai="Kimi" data-color="#a78bfa">Kimi</button>
+              <button class="ai-chip" data-ai="腾讯元宝" data-color="#22c55e">腾讯元宝</button>
+              <button class="ai-chip" data-ai="ChatGPT" data-color="#10a37f">ChatGPT</button>
+              <button class="ai-chip" data-ai="Claude" data-color="#d97757">Claude</button>
+              <button class="ai-chip" data-ai="通义千问" data-color="#a855f7">通义千问</button>
+            </div>
+
+            <div class="step-title"><span>2</span> 选一个需求灵感，或自己打字描述</div>
+            <div class="idea-chips" id="ideaChips"></div>
+            <div class="textarea-wrap">
+              <textarea id="ideaInput" rows="4" maxlength="300" placeholder="例如：帮我做一个能批量生成编号圆的插件，可以设置起始编号和每行个数……"></textarea>
+              <span class="char-count" id="ideaCharCount">0/300</span>
+            </div>
+
+            <div class="lab-actions">
+              <button class="btn btn-lg btn-primary btn-glow btn-block" id="btnGenerate">🚀 投喂知识库，让 AI 一键写插件</button>
+            </div>
+            <div class="lab-tips">
+              <span>📎 附带文件：ajie-knowledge-base.md (127 KB)</span>
+              <span>⚡ 本地实时演绎，生成物可真实导入 CDR</span>
+            </div>
+          </div>
+
+          <!-- 右栏 -->
+          <div class="lab-right">
+            <div class="chat-box" id="chatBox">
+              <div class="chat-header">
+                <div class="chat-ai-id">
+                  <span class="ai-avatar" id="labAiAvatar">DS</span>
+                  <div><strong id="labAiName">DeepSeek</strong><small id="labStatus">在线 · 等待投喂知识库</small></div>
+                </div>
+                <div class="chat-win-btns"><span>—</span><span>✕</span></div>
+              </div>
+              <div class="chat-stream" id="chatStream">
+                <div class="msg msg-ai">
+                  <div class="msg-bubble">你好！请把 <b>知识库 .md</b> 发给我，再用大白话告诉我想要什么 CorelDRAW 插件，我会直接输出 <code>名称 / xaml代码 / xaml.cs代码</code> 三键 JSON 插件。</div>
+                </div>
+              </div>
+
+              <!-- 编译进度阶段 -->
+              <div class="gen-progress" id="genProgress" style="display:none">
+                <div class="gp-stage" data-stage="0"><span class="st-ico">○</span><span>读取知识库契约与 8 条硬校验规则</span></div>
+                <div class="gp-stage" data-stage="1"><span class="st-ico">○</span><span>生成 WPF XAML 界面（机械直角暗黑钛金）</span></div>
+                <div class="gp-stage" data-stage="2"><span class="st-ico">○</span><span>编写 C# 5 业务逻辑 + VGCore 调用</span></div>
+                <div class="gp-stage" data-stage="3"><span class="st-ico">○</span><span>注入事务 Begin/End、单位还原与薄 SDK</span></div>
+                <div class="gp-stage" data-stage="4"><span class="st-ico">○</span><span>预检通过 · CodeDom 内存编译 · 0 错误</span></div>
+                <div class="gp-bar"><div id="genBarFill"></div></div>
+              </div>
+
+              <!-- 代码流窗口 -->
+              <div class="code-panel" id="codePanel" style="display:none">
+                <div class="code-tabs">
+                  <button class="code-tab active" data-tab="json">插件.json</button>
+                  <button class="code-tab" data-tab="xaml">xaml代码</button>
+                  <button class="code-tab" data-tab="cs">xaml.cs代码</button>
+                  <span class="code-meta" id="codeMeta"></span>
+                </div>
+                <pre class="code-stream"><code id="codeStreamContent"></code></pre>
+                <div class="code-footer">
+                  <button class="btn btn-sm btn-outline" id="btnCopyLab">复制代码</button>
+                  <button class="btn btn-sm btn-primary" id="btnDownloadLab">⬇ 下载插件 JSON（可导入 CDR）</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 生成结果：可交互 CDR 画布 + 暗黑钛金插件面板 -->
+            <div class="lab-result" id="labResult" style="display:none">
+              <div class="result-head">
+                <span>✅ 编译成功！下面是可以直接点按的模拟运行效果</span>
+                <button class="link-btn" id="btnResetSim">重置模拟画布</button>
+              </div>
+              <div class="sim-run-grid">
+                <div class="cdr-canvas-card">
+                  <div class="cdr-bar"><span>CorelDRAW 文档1 · 页面 1</span><span class="cdr-unit">单位：mm</span></div>
+                  <canvas id="cdrSimCanvas" width="560" height="360"></canvas>
+                </div>
+                <div class="mock-plugin-wrap">
+                  <div class="titanium-win" id="mockPluginWindow">
+                    <div class="ti-header">
+                      <span class="ti-title" id="mockPluginTitle">插件</span>
+                      <div class="ti-btns">
+                        <button class="ti-btn" id="mockMinBtn" title="折叠/展开">—</button>
+                        <button class="ti-btn" id="mockCloseBtn" title="关闭">✕</button>
+                      </div>
+                    </div>
+                    <div class="ti-body" id="mockPluginBody"></div>
+                    <div class="ti-status" id="mockStatus">AI 插件已就绪</div>
+                  </div>
+                  <button class="btn btn-sm btn-outline reopen-btn" id="mockReopenBtn" style="display:none">↺ 重新打开插件窗口</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 不懂代码提示词工坊 + 验收台 -->
+    <section class="section workshop-section" id="workshop">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="sec-eyebrow">ZERO CODE · 不懂代码也能写</span>
+          <h2>不会写代码？<span class="grad-text">点点鼠标</span>就能定制插件</h2>
+          <p>勾选你想要的功能，网站自动生成「给 AI 的专业指令」。复制它 + 知识库发给任意 AI，剩下的 99% 交给 AI。</p>
+        </div>
+
+        <div class="ws-grid reveal">
+          <div class="ws-form tech-card">
+            <label class="field-label">① 给你的插件起个名字</label>
+            <input type="text" id="wsName" class="tech-input" value="我的专属效率神器" maxlength="40" />
+
+            <label class="field-label">② 它主要用来做什么？</label>
+            <div class="ws-scenes" id="wsScenes">
+              <button class="ws-chip active" data-scene="批量处理选中的图形（改大小、改轮廓、改颜色或批量复制）">批量处理图形</button>
+              <button class="ws-chip" data-scene="批量处理文字（统一字体字号、字数统计、转曲、查找替换内容）">批量处理文字</button>
+              <button class="ws-chip" data-scene="颜色与填充替换（把指定颜色批量替换为另一种颜色）">颜色批量替换</button>
+              <button class="ws-chip" data-scene="自动排版与对齐（等间距排列、网格分页、自动编号）">自动排版编号</button>
+              <button class="ws-chip" data-scene="文件导入导出（批量导入图片文件夹、批量导出 PNG/JPG）">批量导入导出</button>
+            </div>
+
+            <label class="field-label">③ 插件面板上需要哪些功能控件？（可多选）</label>
+            <div class="ws-ctrls" id="wsCtrls">
+              <label class="check-chip"><input type="checkbox" value="参数输入框（数值可调）" checked/> <span>参数输入框</span></label>
+              <label class="check-chip"><input type="checkbox" value="下拉选择框（预设几个选项）" checked/> <span>下拉选项</span></label>
+              <label class="check-chip"><input type="checkbox" value="醒目的执行按钮" checked/> <span>执行按钮</span></label>
+              <label class="check-chip"><input type="checkbox" value="实时进度条（用 ajie.Ui.Progress）" /> <span>进度条</span></label>
+              <label class="check-chip"><input type="checkbox" value="状态日志提示文本" checked/> <span>状态提示</span></label>
+              <label class="check-chip"><input type="checkbox" value="记住上次输入参数（配置文件持久化）" checked/> <span>记住参数</span></label>
+            </div>
+
+            <label class="field-label">④ 作用于哪些对象？</label>
+            <select id="wsTarget" class="tech-select">
+              <option value="优先处理选中的对象（ActiveSelectionRange），没选中时给出非模态提示">选中的对象</option>
+              <option value="处理当前页面的全部对象（ActivePage.Shapes）">当前页面全部对象</option>
+              <option value="处理文档所有页面中的对象，并在开始前弹出非模态确认">所有页面全部对象</option>
+            </select>
+
+            <label class="field-label">⑤ 还有别的具体要求吗？（大白话随便写）</label>
+            <textarea id="wsExtra" rows="3" class="tech-textarea" placeholder="比如：默认边距 5mm，界面上加一个红色警告提示……"></textarea>
+          </div>
+
+          <div class="ws-output">
+            <div class="prompt-card tech-card">
+              <div class="pc-head">
+                <span>📋 已为你生成专属 AI 投喂指令</span>
+                <span class="ai-written-badge">AI 编码量 99% · 你手写 0 行</span>
+              </div>
+              <div class="pc-body" id="promptPreview"></div>
+              <div class="pc-actions">
+                <button class="btn btn-primary btn-block" id="btnCopyPrompt">📋 一键复制完整指令（发给 AI）</button>
+                <div class="pc-sub-btns">
+                  <a href="downloads/ajie-knowledge-base.md" download class="btn btn-sm btn-outline btn-block">⬇ 下载配套知识库 .md</a>
+                  <button class="btn btn-sm btn-outline btn-block" id="btnDlBrief">⬇ 下载需求单 .txt</button>
+                </div>
+              </div>
+              <div class="pc-hint">用法：① 点上面下载知识库 → ② 把知识库和你的指令一起发给任意 AI → ③ 把 AI 回复粘贴到下方「验收台」。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI 出品验收台 -->
+        <div class="validator tech-card reveal" id="validator">
+          <div class="val-head">
+            <div>
+              <span class="sec-eyebrow">AI OUTPUT CHECKER</span>
+              <h3>🔍 AI 出品验收台 · 把 AI 回复粘贴进来，自动体检打包</h3>
+              <p>支持直接粘贴 AI 的整段回复（带 ```json 代码块也没关系）、多层包装 JSON 或裸 JSON。网站按阿杰 8 条规则真实校验，并帮你一键生成标准插件 JSON。</p>
+            </div>
+            <div class="val-head-btns">
+              <button class="btn btn-sm btn-outline" id="btnFillSample">✨ 填入示例试试</button>
+              <button class="btn btn-sm btn-primary" id="btnValidate">立即体检并提取</button>
+            </div>
+          </div>
+          <textarea id="aiPasteInput" class="code-textarea" rows="5" placeholder="把 AI 给你的回复 Ctrl+V 粘贴到这里……"></textarea>
+          <div class="val-result" id="valResult" style="display:none"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 插件库 -->
+    <section class="section plugins-section" id="plugins">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="sec-eyebrow">OPEN SOURCE PLUGIN HUB</span>
+          <h2>每一款插件，<span class="grad-text">99% 代码都出自 AI</span></h2>
+          <p>从巡边切割、色彩补偿、离线 OCR 到透视矫正——全部都是靠这份知识库让 AI 写出来的。点卡片可查看配套 <code>.md</code> 说明书。</p>
+        </div>
+        <div class="plugin-filters reveal">
+          <div class="search-box">
+            <span>🔍</span><input type="text" id="pluginSearch" placeholder="搜索插件名称、功能关键词，如：切割、OCR、颜色、排版…" />
+          </div>
+          <div class="cat-chips" id="pluginCats"></div>
+        </div>
+        <div class="plugin-meta-row"><span id="pluginCount">加载中…</span></div>
+        <div class="plugin-grid" id="pluginGrid"></div>
+        <div class="plugin-empty" id="pluginEmpty" style="display:none">没有找到匹配的插件，换个关键词试试？</div>
+      </div>
+    </section>
+
+    <!-- Markdown 文档中心 -->
+    <section class="section docs-section" id="docs">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="sec-eyebrow">MARKDOWN POWERED · 原生支持 .md 文件</span>
+          <h2>全站文档，<span class="grad-text">都是 .md 文件</span></h2>
+          <p>本模块直接读取并渲染 <code>content/docs/*.md</code> 文件。你也可以<b>把自己的 .md 文件拖进来</b>，立刻在线渲染预览、复制或下载。</p>
+        </div>
+
+        <div class="docs-toolbar reveal">
+          <label class="btn btn-sm btn-primary cursor-pointer">
+            📂 选择本地 .md 文件预览
+            <input type="file" id="mdFileInput" accept=".md,.markdown,.txt" multiple hidden />
+          </label>
+          <span class="drop-hint">💡 支持拖拽多个 .md 文件到这里 · 支持表格 / 代码高亮 / 目录大纲 / 下载原始 .md</span>
+          <button class="btn btn-sm btn-outline" id="btnReloadDocs">↻ 重新扫描 .md 文件</button>
+        </div>
+
+        <div class="docs-shell tech-card reveal" id="docsShell">
+          <aside class="docs-sidebar">
+            <div class="docs-search-wrap"><input type="text" id="docsSearch" placeholder="搜索 .md 文档标题或内容…" /></div>
+            <div class="docs-groups" id="docsGroups"></div>
+            <div class="docs-list" id="docsList"></div>
+          </aside>
+          <div class="docs-content">
+            <div class="docs-topbar">
+              <div class="docs-path">
+                <span class="md-file-badge">.md</span>
+                <span id="docsCrumb">content/docs/</span>
+              </div>
+              <div class="docs-actions">
+                <span class="src-badge" id="docsSourceBadge">实时读取</span>
+                <button class="btn btn-xs btn-outline" id="btnTocToggle">目录</button>
+                <button class="btn btn-xs btn-outline" id="btnCopyDoc">复制全文</button>
+                <a class="btn btn-xs btn-primary" id="btnDownloadDoc" href="#" download>⬇ 下载 .md</a>
+              </div>
+            </div>
+            <div class="docs-body-wrap" id="docsBodyWrap">
+              <article class="md-body" id="docsArticle"></article>
+              <aside class="docs-toc" id="docsToc"></aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 开源架构 -->
+    <section class="section oss-section" id="opensource">
+      <div class="container oss-grid">
+        <div class="oss-left reveal">
+          <span class="sec-eyebrow">WHY 99% · 开源架构</span>
+          <h2>为什么敢说 <span class="grad-text">99% 代码是 AI 写的</span>？</h2>
+          <p class="oss-desc">传统的 CDR 插件难写，难在 COM 接口冷门、编译环境复杂、调试踩坑多。阿杰框架把这一切封装成了 <b>3 键 JSON + 薄 SDK</b>，让 AI 可以用它最擅长的语言直接表达。</p>
+          <div class="code-share-bars" id="codeShareBars">
+            <div class="csb-item"><div class="csb-label"><span>业务逻辑（C# 5 / VGCore 调用）</span><b>AI 写 99.5%</b></div><div class="csb-track"><i style="width:99.5%"></i></div></div>
+            <div class="csb-item"><div class="csb-label"><span>界面布局与样式（WPF XAML）</span><b>AI 写 100%</b></div><div class="csb-track"><i style="width:100%"></i></div></div>
+            <div class="csb-item"><div class="csb-label"><span>事务保护 / 异常捕获 / 单位还原</span><b>AI 写 99%</b></div><div class="csb-track"><i style="width:99%"></i></div></div>
+            <div class="csb-item human"><div class="csb-label"><span>你的想法与验收标准</span><b>你出 1%</b></div><div class="csb-track"><i style="width:8%"></i></div></div>
+          </div>
+          <div class="oss-cta-row">
+            <a href="#" class="btn btn-lg btn-primary" id="btnStar" target="_blank" rel="noopener">⭐ 去 GitHub 点 Star 支持开源</a>
+            <button class="btn btn-lg btn-outline" id="btnLicense">查看 MIT 许可证</button>
+          </div>
+        </div>
+
+        <div class="oss-right reveal">
+          <div class="repo-card tech-card">
+            <div class="repo-head">
+              <div class="repo-title">📦 <span id="repoNameLabel">jintianjie/ajie-cdr</span></div>
+              <span class="mit-badge">MIT</span>
+            </div>
+            <p class="repo-desc">完整开源：自研运行时 C# 源码 + 宿主源码 + 23 款插件 JSON + AI 知识库</p>
+            <div class="repo-tree" id="repoTree"></div>
+            <div class="repo-stats">
+              <span>⭐ Star 期待你的点亮</span><span>🍴 欢迎 PR 插件</span><span>📄 MIT License</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下载中心 -->
+    <section class="section download-section" id="download">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="sec-eyebrow">DOWNLOAD & INSTALL · cdrai.top</span>
+          <h2>现在就开始，<span class="grad-text">免费下载</span></h2>
+          <p>所有安装包均已通过开源安全检查（已移除个人云密钥与私人配置）。</p>
+        </div>
+
+        <div class="dl-cards reveal">
+          <div class="dl-card tech-card featured">
+            <div class="dl-badge">推荐首选</div>
+            <div class="dl-icon">💿</div>
+            <h3>一键安装器</h3>
+            <div class="dl-file">cdrai-ajie-v1.27-setup.exe</div>
+            <p>双击自动识别 CorelDRAW 目录并安装运行时与宿主。</p>
+            <a href="downloads/cdrai-ajie-v1.27-setup.exe" download class="btn btn-primary btn-block dl-btn">⬇ 下载安装器 (.exe)</a>
+          </div>
+          <div class="dl-card tech-card">
+            <div class="dl-icon">📦</div>
+            <h3>完整绿色包 v1.27</h3>
+            <div class="dl-file">cdrai-ajie-v1.27-full.zip</div>
+            <p>含运行时 DLL、宿主 DLL、23 款插件及说明文档，解压即用。</p>
+            <a href="downloads/cdrai-ajie-v1.27-full.zip" download class="btn btn-outline btn-block dl-btn">⬇ 下载完整包 (.zip)</a>
+          </div>
+          <div class="dl-card tech-card">
+            <div class="dl-icon">🧠</div>
+            <h3>AI 开发知识库</h3>
+            <div class="dl-file">ajie-knowledge-base.md</div>
+            <p>唯一需要投喂给 AI 的文件，单文件自洽，含全部规范与避坑。</p>
+            <a href="downloads/ajie-knowledge-base.md" download class="btn btn-outline btn-block dl-btn">⬇ 下载知识库 (.md)</a>
+          </div>
+          <div class="dl-card tech-card">
+            <div class="dl-icon">🐙</div>
+            <h3>GitHub 源代码</h3>
+            <div class="dl-file">github.com/jintianjie/ajie-cdr</div>
+            <p>运行时、宿主 C# 源码 + 全部插件，MIT 开源可自由二次开发。</p>
+            <a href="#" id="dlGithubBtn" target="_blank" rel="noopener" class="btn btn-outline btn-block dl-btn">前往仓库克隆 ↗</a>
+          </div>
+        </div>
+
+        <div class="install-guide tech-card reveal">
+          <div class="ig-left">
+            <h3>📂 手动安装路径速查</h3>
+            <div class="ver-tabs">
+              <button class="ver-tab active" data-ver="27">CorelDRAW 2026 (v27)</button>
+              <button class="ver-tab" data-ver="26">CorelDRAW 2025 (v26)</button>
+            </div>
+            <div class="path-box">
+              <code id="installPath">C:\Program Files\Corel\CorelDRAW Graphics Suite\27\Programs64\Addons\ajie\orc\ai\</code>
+              <button class="btn btn-sm btn-primary" id="btnCopyPath">复制路径</button>
+            </div>
+            <p class="ig-note">⚠️ 更新运行时 DLL 前请先<b>完全退出 CorelDRAW</b>（DLL 被独占锁定时直接删除会破坏插件目录）。新增/更新 JSON 插件则无需重启电脑。</p>
+          </div>
+          <div class="ig-right" id="faqList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong id="footerBrand">cdrai.top</strong>
+        <p id="footerSlogan">让每个人都能给 CorelDRAW 造工具。</p>
+      </div>
+      <div class="footer-links" id="footerLinks"></div>
+      <div class="footer-right">
+        <a href="#" id="footerGithub" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a>
+        <span id="footerCopyright">© 2026 cdrai.top · MIT License</span>
+        <span id="footerIcp"></span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-top" id="backTop" title="回到顶部">↑</button>
+  <div class="toast-box" id="toastBox"></div>
+  <div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal-card tech-card" id="modalCard">
+      <div class="modal-head"><h3 id="modalTitle">详情</h3><button class="modal-close" id="modalClose">✕</button></div>
+      <div class="modal-body md-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="content/bundle.js"></script>
+  <script src="assets/markdown.js"></script>
+  <script src="assets/presets.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
