@@ -6,19 +6,37 @@
   "githubUrl": "https://github.com/jintianjie/ajie-cdr",
   "siteRepoUrl": "https://github.com/jintianjie/cdrai.top",
   "author": "晋天杰",
-  "announcement": "开源啦！运行时 + 宿主 + 23 款插件 + AI 知识库全部 MIT 开源",
+  "announcement": "我的插件只是媒介，你到想法才是插件",
   "nav": [
-    { "label": "首页", "href": "#hero" },
-    { "label": "一句话造插件", "href": "#lab" },
-    { "label": "不懂代码也能写", "href": "#workshop" },
-    { "label": "插件库", "href": "#plugins" },
-    { "label": "文档中心 .md", "href": "#docs" },
-    { "label": "下载与开源", "href": "#download" }
+    {
+      "label": "首页",
+      "href": "#hero"
+    },
+    {
+      "label": "一句话造插件",
+      "href": "#lab"
+    },
+    {
+      "label": "不懂代码也能写",
+      "href": "#workshop"
+    },
+    {
+      "label": "插件库",
+      "href": "#plugins"
+    },
+    {
+      "label": "文档中心 .md",
+      "href": "#docs"
+    },
+    {
+      "label": "下载与开源",
+      "href": "#download"
+    }
   ],
   "hero": {
     "badge": "CorelDRAW 2025 / 2026 通用 · 运行时 v1.27 全面开源",
-    "titleLine1": "自己的插件，",
-    "titleLine2": "自己写。",
+    "titleLine1": "豆包给我写个插件",
+    "titleLine2": "就这么简单",
     "bigPercent": 99,
     "percentLabel": "代码由 AI 编写",
     "onePercentText": "剩下 1% = 你的一句话想法",
@@ -31,10 +49,22 @@
     "ctaKbUrl": "downloads/ajie-knowledge-base.md"
   },
   "stats": [
-    { "value": "99%", "label": "插件代码由 AI 生成" },
-    { "value": "0 门槛", "label": "不懂代码也能写插件" },
-    { "value": "23+", "label": "内置 AI 插件开箱即用" },
-    { "value": "3 个键", "label": "一个 JSON 就是一个插件" }
+    {
+      "value": "99%",
+      "label": "插件代码由 AI 生成"
+    },
+    {
+      "value": "0 门槛",
+      "label": "不懂代码也能写插件"
+    },
+    {
+      "value": "23+",
+      "label": "内置 AI 插件开箱即用"
+    },
+    {
+      "value": "3 个键",
+      "label": "一个 JSON 就是一个插件"
+    }
   ],
   "lab": {
     "title": "一句话，丢给 AI，拿回一个插件",
