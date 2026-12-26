@@ -226,7 +226,7 @@
                   <span class="ai-avatar" id="labAiAvatar">DS</span>
                   <div><strong id="labAiName">DeepSeek</strong><small id="labStatus">在线 · 等待投喂知识库</small></div>
                 </div>
-                <div class="chat-win-btns"><span>—</span><span>✕</span></div>
+                <span class="chat-tag">沙盒实时演示</span>
               </div>
               <div class="chat-stream" id="chatStream">
                 <div class="msg msg-ai">
@@ -234,13 +234,34 @@
                 </div>
               </div>
 
+              <!-- 初始空态：填补右栏视觉空白，告诉用户会得到什么 -->
+              <div class="lab-idle" id="labIdle">
+                <div class="idle-flow">
+                  <div class="if-node"><span class="if-ico">📄</span><b>知识库.md</b><small>127 KB 规范</small></div>
+                  <span class="if-arrow">→</span>
+                  <div class="if-node hot"><span class="if-ico">🤖</span><b id="idleAiName">DeepSeek</b><small>AI 编写 99% 代码</small></div>
+                  <span class="if-arrow">→</span>
+                  <div class="if-node ok"><span class="if-ico">📦</span><b>三键插件 JSON</b><small>CDR 直接可跑</small></div>
+                </div>
+                <div class="idle-keys">
+                  <span>{</span><code>"名称"</code><i>:</i><em>"批量编号圆生成器"</em><i>,</i><br />
+                  <span>&nbsp;&nbsp;</span><code>"xaml代码"</code><i>:</i><em>"&lt;Window …暗黑钛金界面…&gt;"</em><i>,</i><br />
+                  <span>&nbsp;&nbsp;</span><code>"xaml.cs代码"</code><i>:</i><em>"实现 IAiPluginBehavior.Attach() …"</em><br />
+                  <span>}</span>
+                </div>
+                <p class="idle-hint">👈 点击左侧「投喂知识库」按钮，或切换「<b>xaml.cs代码</b>」标签查看真实代码流</p>
+              </div>
+
               <!-- 编译进度阶段 -->
               <div class="gen-progress" id="genProgress" style="display:none">
-                <div class="gp-stage" data-stage="0"><span class="st-ico">○</span><span>读取知识库契约与 8 条硬校验规则</span></div>
-                <div class="gp-stage" data-stage="1"><span class="st-ico">○</span><span>生成 WPF XAML 界面（机械直角暗黑钛金）</span></div>
-                <div class="gp-stage" data-stage="2"><span class="st-ico">○</span><span>编写 C# 5 业务逻辑 + VGCore 调用</span></div>
-                <div class="gp-stage" data-stage="3"><span class="st-ico">○</span><span>注入事务 Begin/End、单位还原与薄 SDK</span></div>
-                <div class="gp-stage" data-stage="4"><span class="st-ico">○</span><span>预检通过 · CodeDom 内存编译 · 0 错误</span></div>
+                <div class="gp-stages">
+                  <div class="gp-stage" data-stage="0"><span class="st-ico">○</span><span>读取知识库与 8 条硬校验</span></div>
+                  <div class="gp-stage" data-stage="1"><span class="st-ico">○</span><span>生成暗黑钛金 XAML 界面</span></div>
+                  <div class="gp-stage" data-stage="2"><span class="st-ico">○</span><span>编写 C# 5 + VGCore 逻辑</span></div>
+                  <div class="gp-stage" data-stage="3"><span class="st-ico">○</span><span>注入事务 / 单位保护</span></div>
+                  <div class="gp-stage" data-stage="4"><span class="st-ico">○</span><span>内存编译预检 0 错误</span></div>
+                </div>
+                <div class="gp-done-line" id="gpDoneLine" style="display:none">✓ 5 阶段全部完成 · 预检 8/8 通过 · 点击「xaml.cs代码」查看源码细节</div>
                 <div class="gp-bar"><div id="genBarFill"></div></div>
               </div>
 
@@ -254,38 +275,49 @@
                 </div>
                 <pre class="code-stream"><code id="codeStreamContent"></code></pre>
                 <div class="code-footer">
-                  <button class="btn btn-sm btn-outline" id="btnCopyLab">复制代码</button>
-                  <button class="btn btn-sm btn-primary" id="btnDownloadLab">⬇ 下载插件 JSON（可导入 CDR）</button>
+                  <button class="btn btn-sm btn-outline" id="btnCopyLab">复制当前代码</button>
+                  <button class="btn btn-sm btn-primary" id="btnDownloadLab">⬇ 下载插件 JSON（可直接导入 CDR）</button>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <!-- 生成结果：可交互 CDR 画布 + 暗黑钛金插件面板 -->
-            <div class="lab-result" id="labResult" style="display:none">
-              <div class="result-head">
-                <span>✅ 编译成功！下面是可以直接点按的模拟运行效果</span>
-                <button class="link-btn" id="btnResetSim">重置模拟画布</button>
+        <!-- 生成结果：全宽运行舞台（左侧大画布 + 右侧暗黑钛金插件面板） -->
+        <div class="lab-result tech-card" id="labResult" style="display:none">
+          <div class="result-head">
+            <div class="rh-left">
+              <span class="rh-badge">✅ 编译成功 · 运行中</span>
+              <strong id="resultPluginName">插件</strong>
+              <span class="rh-sub">下面不是图片，是可以直接点按的模拟运行效果</span>
+            </div>
+            <div class="rh-actions">
+              <button class="btn btn-sm btn-outline" id="btnResetSim">↺ 重置画布</button>
+              <button class="btn btn-sm btn-outline" id="btnCopyLab2">复制 JSON</button>
+              <button class="btn btn-sm btn-primary" id="btnDownloadLab2">⬇ 下载这个插件 (.json)</button>
+            </div>
+          </div>
+          <div class="sim-run-grid">
+            <div class="cdr-canvas-card">
+              <div class="cdr-bar">
+                <span>CorelDRAW 文档1 · 页面 1</span>
+                <span class="cdr-unit">🖱 点击图形可切换选中 · 单位 mm</span>
               </div>
-              <div class="sim-run-grid">
-                <div class="cdr-canvas-card">
-                  <div class="cdr-bar"><span>CorelDRAW 文档1 · 页面 1</span><span class="cdr-unit">单位：mm</span></div>
-                  <canvas id="cdrSimCanvas" width="560" height="360"></canvas>
-                </div>
-                <div class="mock-plugin-wrap">
-                  <div class="titanium-win" id="mockPluginWindow">
-                    <div class="ti-header">
-                      <span class="ti-title" id="mockPluginTitle">插件</span>
-                      <div class="ti-btns">
-                        <button class="ti-btn" id="mockMinBtn" title="折叠/展开">—</button>
-                        <button class="ti-btn" id="mockCloseBtn" title="关闭">✕</button>
-                      </div>
-                    </div>
-                    <div class="ti-body" id="mockPluginBody"></div>
-                    <div class="ti-status" id="mockStatus">AI 插件已就绪</div>
+              <canvas id="cdrSimCanvas" width="560" height="360"></canvas>
+            </div>
+            <div class="mock-plugin-wrap">
+              <div class="titanium-win" id="mockPluginWindow">
+                <div class="ti-header">
+                  <span class="ti-title" id="mockPluginTitle">插件</span>
+                  <div class="ti-btns">
+                    <button class="ti-btn" id="mockMinBtn" title="折叠/展开">—</button>
+                    <button class="ti-btn" id="mockCloseBtn" title="关闭">✕</button>
                   </div>
-                  <button class="btn btn-sm btn-outline reopen-btn" id="mockReopenBtn" style="display:none">↺ 重新打开插件窗口</button>
                 </div>
+                <div class="ti-body" id="mockPluginBody"></div>
+                <div class="ti-status" id="mockStatus">AI 插件已就绪</div>
               </div>
+              <button class="btn btn-sm btn-outline reopen-btn" id="mockReopenBtn" style="display:none">↺ 重新打开插件窗口</button>
             </div>
           </div>
         </div>

@@ -423,6 +423,7 @@
         $('labAiName').textContent = state.labAi;
         $('labAiAvatar').textContent = state.labAi.slice(0, 2).toUpperCase();
         $('labAiAvatar').style.background = 'linear-gradient(135deg,' + state.labColor + ',#2563eb)';
+        if ($('idleAiName')) $('idleAiName').textContent = state.labAi;
       };
     });
 
@@ -435,17 +436,22 @@
         showLabCodeTab(tab.getAttribute('data-tab'));
       };
     });
-    $('btnCopyLab').onclick = function () {
+    function copyLabCode() {
       if (!state.labJsonObj) return;
-      var tab = qs('.code-tab.active').getAttribute('data-tab');
+      var activeTab = qs('.code-tab.active');
+      var tab = activeTab ? activeTab.getAttribute('data-tab') : 'json';
       var content = tab === 'json' ? state.labJsonStr : (tab === 'xaml' ? state.labJsonObj['xaml代码'] : state.labJsonObj['xaml.cs代码']);
-      MD.copyText(content).then(function () { toast('代码已复制到剪贴板 ✓', 'ok'); });
-    };
-    $('btnDownloadLab').onclick = function () {
+      MD.copyText(content).then(function () { toast('已复制标准代码（可直接导入 CDR）✓', 'ok'); });
+    }
+    function downloadLabJson() {
       if (!state.labJsonStr || !state.labJsonObj) return;
       downloadBlob(state.labJsonStr, state.labJsonObj['名称'] + '.json', 'application/json;charset=utf-8');
       toast('插件 JSON 已下载！去 CDR「插件导入」拖入即可运行', 'ok');
-    };
+    }
+    $('btnCopyLab').onclick = copyLabCode;
+    if ($('btnCopyLab2')) $('btnCopyLab2').onclick = function () { MD.copyText(state.labJsonStr || '').then(function () { toast('标准三键 JSON 已复制 ✓', 'ok'); }); };
+    $('btnDownloadLab').onclick = downloadLabJson;
+    if ($('btnDownloadLab2')) $('btnDownloadLab2').onclick = downloadLabJson;
     $('btnResetSim').onclick = function () {
       if (state.currentSimType) initCdrSimShapes(state.currentSimType);
     };
@@ -504,15 +510,19 @@
 
     // 聊天气泡
     var stream = $('chatStream');
+    if ($('labIdle')) $('labIdle').style.display = 'none';
     var userMsg = document.createElement('div');
     userMsg.className = 'msg msg-user';
     userMsg.innerHTML = '<div class="msg-bubble"><div class="file-chip"><span class="f-ico">📄</span><div><b>知识库_阿杰JSON专版.md</b><br><small style="opacity:.75">127 KB · 单文件自包含开发规范</small></div></div>' + MD.esc(idea) + '</div>';
     stream.appendChild(userMsg);
+    while (stream.children.length > 4) stream.removeChild(stream.firstChild);
     stream.scrollTop = stream.scrollHeight;
 
     $('labStatus').textContent = '正在编写 ' + built.name + ' ...';
     $('labResult').style.display = 'none';
     $('genProgress').style.display = '';
+    $('genProgress').classList.remove('done-collapsed');
+    if ($('gpDoneLine')) $('gpDoneLine').style.display = 'none';
     $('codePanel').style.display = 'none';
     $('btnGenerate').disabled = true;
     $('btnGenerate').style.opacity = '.7';
@@ -539,47 +549,87 @@
 
       var aiMsg = document.createElement('div');
       aiMsg.className = 'msg msg-ai';
-      aiMsg.innerHTML = '<div class="msg-bubble">已为你写好 <b>「' + MD.esc(built.name) + '」</b>！共 ' + built.cs.split('\n').length + ' 行 C# 5 代码 + ' + built.xaml.split('\n').length + ' 行 XAML，全部由 AI 生成。下面是完整三键 JSON，底部预览可直接点击体验 👇</div>';
+      aiMsg.innerHTML = '<div class="msg-bubble">已为你写好 <b>「' + MD.esc(built.name) + '」</b>！共 ' + built.cs.split('\n').length + ' 行 C# 5 + ' + built.xaml.split('\n').length + ' 行 XAML，预检 8/8 一次通过。下方可切换查看源码，再往下就是<b>可直接点按的模拟运行效果</b> 👇</div>';
       stream.appendChild(aiMsg);
+      while (stream.children.length > 4) stream.removeChild(stream.firstChild);
       stream.scrollTop = stream.scrollHeight;
 
-      $('codePanel').style.display = '';
-      showLabCodeTab('json', true, function () {
-        $('btnGenerate').disabled = false;
-        $('btnGenerate').style.opacity = '1';
-      });
       renderMockPlugin(preset, built.name);
+      $('resultPluginName').textContent = built.name;
       $('labResult').style.display = '';
       initCdrSimShapes(preset.simType);
+
+      $('codePanel').style.display = '';
+      setActiveLabTab('cs');
+      showLabCodeTab('cs', true, function () {
+        $('btnGenerate').disabled = false;
+        $('btnGenerate').style.opacity = '1';
+        $('genProgress').classList.add('done-collapsed');
+        if ($('gpDoneLine')) $('gpDoneLine').style.display = '';
+        setTimeout(function () {
+          var r = $('labResult');
+          if (r && r.getBoundingClientRect().top > window.innerHeight - 120) {
+            r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 120);
+      });
     }, 3200));
+  }
+
+  function setActiveLabTab(tabName) {
+    qsa('.code-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === tabName); });
+  }
+
+  // 屏幕展示用的「可读 JSON 结构预览」：内部字符串展开真实换行；复制/下载仍走严格合法 JSON
+  function buildJsonPrettyText(obj) {
+    return '{\n  "名称": "' + obj['名称'] + '",\n  "xaml代码": "' + obj['xaml代码'] + '",\n  "xaml.cs代码": "' + obj['xaml.cs代码'] + '"\n}';
+  }
+  function buildJsonPrettyHtml(obj) {
+    return '{\n  <span class="tok-a">"名称"</span>: <span class="tok-s">"' + MD.esc(obj['名称']) + '"</span>,\n' +
+      '  <span class="tok-a">"xaml代码"</span>: <span class="tok-s">"' + MD.esc(obj['xaml代码']) + '"</span>,\n' +
+      '  <span class="tok-a">"xaml.cs代码"</span>: <span class="tok-s">"' + MD.esc(obj['xaml.cs代码']) + '"</span>\n}';
   }
 
   function showLabCodeTab(tab, streamAnim, doneCb) {
     if (!state.labJsonObj) return;
-    var content = tab === 'json' ? state.labJsonStr : (tab === 'xaml' ? state.labJsonObj['xaml代码'] : state.labJsonObj['xaml.cs代码']);
-    var lang = tab === 'json' ? 'json' : (tab === 'xaml' ? 'xml' : 'csharp');
+    var content, lang, html;
+    if (tab === 'json') {
+      content = buildJsonPrettyText(state.labJsonObj);
+      lang = null;
+      html = buildJsonPrettyHtml(state.labJsonObj);
+    } else if (tab === 'xaml') {
+      content = state.labJsonObj['xaml代码'];
+      lang = 'xml';
+      html = MD.highlightCode(content, lang);
+    } else {
+      content = state.labJsonObj['xaml.cs代码'];
+      lang = 'csharp';
+      html = MD.highlightCode(content, lang);
+    }
     var el = $('codeStreamContent');
     clearInterval(state.labTimer);
+    var metaText = content.split('\n').length + ' 行 · ' + (new Blob([content]).size / 1024).toFixed(1) + ' KB' + (tab === 'json' ? ' · 可读预览（下载为标准 JSON）' : '');
     if (!streamAnim) {
-      el.innerHTML = MD.highlightCode(content, lang);
-      $('codeMeta').textContent = content.split('\n').length + ' 行 · ' + (new Blob([content]).size / 1024).toFixed(1) + ' KB';
+      el.innerHTML = html;
+      el.parentNode.scrollTop = 0;
+      $('codeMeta').textContent = metaText;
       if (doneCb) doneCb();
       return;
     }
     var total = content.length, pos = 0;
     el.textContent = '';
-    $('codeMeta').textContent = 'AI 输出中...';
+    $('codeMeta').textContent = 'AI 正在输出代码...';
     state.labTimer = setInterval(function () {
-      pos += Math.max(40, Math.floor(total / 45));
+      pos += Math.max(220, Math.floor(total / 32));
       el.textContent = content.slice(0, pos);
       el.parentNode.scrollTop = el.parentNode.scrollHeight;
       if (pos >= total) {
         clearInterval(state.labTimer);
-        el.innerHTML = MD.highlightCode(content, lang);
-        $('codeMeta').textContent = content.split('\n').length + ' 行 · ' + (new Blob([content]).size / 1024).toFixed(1) + ' KB';
+        el.innerHTML = html;
+        $('codeMeta').textContent = metaText;
         if (doneCb) doneCb();
       }
-    }, 40);
+    }, 38);
   }
 
   /* ---- 模拟插件窗口渲染 + 模拟 CDR 画布交互 ---- */
