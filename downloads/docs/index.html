@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDRAI 插件文档中心</title>
+<style>
+:root{--bg:#081226;--panel:#0e1b33;--card:#132342;--border:#233a63;--text:#e7f0ff;--muted:#8fa8cc;--blue:#38bdf8;--accent:#2f6bff;--code:#0a1427}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei UI","Segoe UI",sans-serif}
+#app{display:flex;height:100vh;overflow:hidden}
+#side{width:290px;min-width:230px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+#brand{padding:22px 20px 14px;border-bottom:1px solid var(--border)}
+#brand b{display:block;font-size:16px;letter-spacing:.5px;color:#fff}
+#brand span{display:block;font-size:11px;color:var(--muted);margin-top:6px}
+#searchWrap{padding:12px 14px}
+#search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--code);color:var(--text);outline:none;font-size:12px}
+#search:focus{border-color:var(--blue)}
+#list{flex:1;overflow:auto;padding:0 10px 16px}
+.doc{display:block;width:100%;text-align:left;padding:10px 12px;margin:4px 0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit}
+.doc:hover{background:#16294c;color:var(--text)}
+.doc.active{background:linear-gradient(90deg,#1d3b73,#16294c);border-color:#3b82f6;color:#fff;font-weight:600}
+.doc small{display:block;font-size:10px;color:#6e8bb5;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#bar{height:54px;display:flex;align-items:center;gap:10px;padding:0 26px;border-bottom:1px solid var(--border);background:#0c1930}
+#bar .title{font-size:14px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{padding:7px 12px;border-radius:7px;border:1px solid var(--border);background:#1a2c4e;color:var(--text);cursor:pointer;font-size:12px;font-family:inherit}
+.btn:hover{background:#233b68;border-color:var(--blue)}
+#content{flex:1;overflow:auto;padding:34px 48px 80px}
+article{max-width:900px;margin:0 auto;line-height:1.85;font-size:14.5px}
+article h1,article h2,article h3,article h4{color:#fff;margin:28px 0 12px;line-height:1.4}
+article h1{font-size:28px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-top:0}
+article h2{font-size:20px;border-left:3px solid var(--blue);padding-left:12px}
+article h3{font-size:16px}
+article p{margin:12px 0;color:#d5e3f7}
+article a{color:var(--blue);text-decoration:none}article a:hover{text-decoration:underline}
+article ul,article ol{padding-left:24px}article li{margin:5px 0}
+article blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--blue);background:#11213d;color:#b9cde8;border-radius:0 6px 6px 0}
+article code{background:#152746;color:#7dd3fc;padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
+article pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow:auto}
+article pre code{background:none;padding:0;color:#c9e6ff}
+article table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13px}
+article th,article td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+article th{background:#16294c;color:#fff}
+article tr:nth-child(even) td{background:#0f1d36}
+article hr{border:0;border-top:1px solid var(--border);margin:26px 0}
+article img{max-width:100%;border-radius:8px}
+#empty{color:var(--muted);text-align:center;margin-top:80px}
+@media(max-width:760px){#app{flex-direction:column}#side{width:100%;max-height:220px;min-width:0}#content{padding:20px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div id="brand"><b>🌐 CDRAI 插件文档中心</b><span>离线独立 HTML · 支持 Markdown 全文预览</span></div>
+    <div id="searchWrap"><input id="search" placeholder="搜索文档标题或内容..."></div>
+    <div id="list"></div>
+  </aside>
+  <div id="main">
+    <div id="bar">
+      <span class="title" id="docTitle"></span>
+      <button class="btn" id="btnCopy">复制 Markdown</button>
+      <button class="btn" id="btnExport">导出 .md</button>
+    </div>
+    <div id="content"><article id="article"></article></div>
+  </div>
+</div>
+<script id="docs-data" type="application/json">[[{"key":"20261226_180000_000001_云端插件市场.md","title":"🌐 cdrai.top 云端插件市场 v2.0.2","text":"# 🌐 cdrai.top 云端插件市场 v2.0.2\n\n这是 **cdrai.top 官方云端插件下载器**（完全重写版，已从七牛云迁移到 cdrAI.top 官网源）。\n\n## 核心亮点\n\n- **官方主源**：直接从 `https://cdrai.top/market` 拉取插件清单与 JSON，不再依赖七牛私有空间或加密链接。\n- **自动镜像备援**：主源网络异常时自动切换 Azure 官方镜像 `lemon-coast-006874200.3.azurestaticapps.net`，无需手动设置。\n- **本地状态一目了然**：自动扫描本机 `orc\\ai` 已装插件，显示「未安装 / 已最新 / 可更新 / 本地更高」四种状态，支持一键检查更新。\n- **右侧内置 .md 说明书**：支持标题、代码块、表格、引用块、链接与图片实时排版渲染，也可一键导出 `.md` 到本地。\n- **分类与搜索**：按分类芯片、关键词模糊搜索、未安装 / 已安装 / 有更新 快速过滤。\n\n## 安装与更新原理（安全说明）\n\n1. 下载插件后严格校验三键（`名称`、`xaml代码`、`xaml.cs代码`）与 **SHA256** 完整性。\n2. 覆盖安装前自动把旧文件备份到 `orc\\ai\\backup\\market_backup\\`。\n3. 自动把文件名加入 `assembly-radial-menu.json` 的 `VisiblePlugins` 与 `ajie-menus.json` 的 `Order` —— 宿主约 **1.5 秒自动加载，无需重启 CorelDRAW**。\n4. 卸载不会硬删除文件，只会移入 `backup\\market_removed\\` 备份目录；下载器自身受保护不可自删。\n\n## 数据源设置\n\n右上角齿轮按钮可查看当前主源、备援地址、当前 `orc\\ai` 目录，也可填入自建镜像根地址（需含 `index.json`），支持一键测试连接。\n","source":""},{"key":"安装包使用说明.md","title":"3_安装包 —— CDRAI 云端插件市场安装器","text":"# 3_安装包 —— CDRAI 云端插件市场安装器\n\n本目录是合并后项目的 **第三部分：安装包**。\n安装包**只安装一个插件：🌐 cdrai.top 云端插件市场**（外加运行所需的阿杰框架运行时 `ajie.dll` / `AjieHost.dll` / `Newtonsoft.Json.dll` 与 `orc` 配置）。\n\n装好后打开 CorelDRAW，在工具栏点「🌐 cdrai.top 云端插件市场」即可在线浏览、一键安装/更新官网 `https://cdrai.top/market` 上的全部插件（免重启生效）。\n\n## 文件说明\n\n| 路径 | 说明 |\n|---|---|\n| `CDRAI云端插件市场安装器.exe` | 编译好的单文件安装器（内置 payload.zip，约 521 KB，双击打开图形界面） |\n| `build_installer.py` | 一键构建：从 `../1_插件/runtime`、`../1_插件/orc`、`../1_插件/cloud_market/cdrai_market_plugin.json` 组装 payload 并调用 `csc.exe` 编译 |\n| `test_installer_cli.py` | CLI 沙盒测试：验证只装 1 个插件、重复安装幂等、合并升级保留本地插件并更新旧版、卸载移到本地备份 |\n| `make_ico.py` | 用 `src/IconBuilder.cs` 重新生成 `app.ico` 与 `app_icon.png` |\n| `src/` | 安装器源码（`InstallerCore.cs`、`InstallerUi.cs`、`DocsWindow.cs`、`MarkdownHtml.cs`、`InstallerJson.cs`、`Program.cs`、`Installer.xaml`、`Docs.xaml`、图标与 manifest） |\n| `docs/` | Markdown 文档目录：`*.md`（可编辑/新建）、`index.html`（由全部 `.md` 渲染的**独立离线页面**，内嵌 CSS/JS，无外部依赖） |\n| `build_docs_html.py` | 从 `src/MarkdownHtml.cs` 的单一模板生成 `docs/index.html` 并落地配套 `.md` |\n| `test_installer_docs.py` | STA 测试：解析两个 XAML、新建/编辑 Markdown、生成独立 `index.html` 且不依赖外部资源 |\n| `payload_stage/`、`payload.zip` | 构建时生成的暂存目录与压缩包（含 `ajie/orc/ai/docs/index.html` 与插件 `.md`） |\n\n## 构建与测试\n\n```bash\n# 在任意目录执行均可（脚本自动定位项目根目录）\npython \"3_安装包/build_installer.py\"\npython \"3_安装包/test_installer_cli.py\"\n```\n\n## 命令行模式（免图形界面）\n\n```bat\nCDRAI云端插件市场安装器.exe --list\nCDRAI云端插件市场安装器.exe --silent --target \"C:\\Program Files\\Corel\\CorelDRAW Graphics Suite\\27\" --install\nCDRAI云端插件市场安装器.exe --silent --target \"C:\\Program Files\\Corel\\CorelDRAW Graphics Suite\\27\" --uninstall\n```\n\n## 安全与合并策略\n- 全新安装：写入运行时与 `orc\\ai\\20261226_180000_000001_云端插件市场.json` + 对应 `.md` 说明，白名单 `VisiblePlugins` 和 `Order` 只放这一个文件。\n- 电脑已装过阿杰：走合并升级 —— 保留用户本地所有插件不动，只把旧版「云端插件市场」升级到内置版本，覆盖文件前备份到 `_backup_installer_*`。\n- 卸载：把 `Addons\\ajie` 整体移到 `%LOCALAPPDATA%\\AjieInstaller\\removed\\` 备份，不硬删。\n\n## 📄 Markdown 文档中心与独立 index.html（v2.2.0 新增）\n安装器主窗口新增 **「📄 Markdown 文档」** 按钮，打开内置文档中心：\n- **新建 Markdown**：点「＋ 新建 Markdown」，输入文件名（自动补 `.md`），立即生成模板并进入编辑。\n- **编辑插件的 Markdown**：左侧列表包含内置 payload 里的插件文档（如 `20261226_180000_000001_云端插件市场.md`，与插件 JSON 文件名一一对应）以及 `orc\\ai\\docs\\`、安装器 `docs\\` 下所有 `.md`；选中后点「✎ 编辑此文档」即可修改并保存，删除会移入 `docs\\backup\\` 备份。\n- **实时预览**：右侧内嵌浏览器实时渲染 Markdown（标题、代码块、表格、列表、引用、链接、图片）。\n- **一键生成独立 index.html**：点「📄 生成独立 index.html」把**全部文档 + CSS + 纯 JS Markdown 解析器**打包成一个完全自包含 HTML，保存到 `3_安装包\\docs\\index.html`（安装后还会同步到 `orc\\ai\\docs\\index.html`），点「🌐 打开页面」直接在浏览器打开；页面支持文档切换、搜索、复制 Markdown、导出 `.md`，**无需联网、无外部依赖**。\n\n命令行重建默认文档页：\n```bash\npython \"3_安装包/build_docs_html.py\"\n```\n\n## 运行拦截与权限提醒（v2.1.1 新增）\n- **CorelDRAW 正在运行时禁止安装/卸载**：\n  - 按目标精确匹配 `CorelDRW.exe` 进程路径（开着 CDR 26 不影响给 CDR 27 安装）。\n  - 界面顶部显示橙色提醒条，点「重新检测」或切回窗口会自动刷新状态；强行点安装/卸载会**弹窗提醒**并阻止操作。\n  - 安装中途若文件仍被占用（`IOException`），也会提示「文件被占用，请确认 CorelDRAW 已关闭」。\n  - 命令行同样拒绝执行并返回退出码 1。\n- **权限不足明确提醒**：\n  - 无写入权限时显示黄色权限提示条；点安装/卸载会弹出 `MessageBox` 说明原因和解决方法，不再只是写在日志里。\n  - 区分两种情况：① 未以管理员身份运行 → 提示点「以管理员身份重启」或右键 exe 提权；② 已是管理员但仍被拒 → 提示可能被安全软件拦截或 NTFS 权限受限。\n  - 命令行 `--list` 额外输出 `ADMIN`（是否管理员）与 `RUNNING`（对应 CorelDRAW 运行状态）信息。\n- **操作防打断**：执行安装/卸载期间锁定按钮；中途关窗口会提示等待完成。\n","source":""},{"key":"云端插件市场_开发说明.md","title":"🌐 cdrai.top 云端插件市场下载器（v2.0.2）","text":"# 🌐 cdrai.top 云端插件市场下载器（v2.0.2）\n\nCorelDRAW 阿杰 JSON 插件，数据源为 `https://cdrai.top/market`（不再使用七牛）。\n本目录位于合并项目的 `1_插件/cloud_market/`，是安装包唯一内置的插件。\n\n## 目录文件说明\n\n| 路径 | 说明 |\n|---|---|\n| `market_xaml.xml` | WPF 界面源码（钛金暗黑风格，`XamlReader` 直接解析） |\n| `market_code.cs` | C#5 业务源码（`CdrMarketDownloaderPlugin : ajie.IAiPluginBehavior`） |\n| `compile_check.py` | 一键编译校验 + XAML 解析校验 + 打包标准四键 JSON |\n| `cdrai_market_plugin.json` | 编译产物（可直接导入 CDR，也会被安装器打包） |\n| `docs/云端插件市场.md` | 插件使用说明（随安装包一起安装到 `orc\\ai\\docs\\`） |\n| `install_to_cdr.py` | 备份并原位安装到本机 CDR 26 / 27 的 `orc\\ai`（本机开发调试用） |\n| `build/` | 编译中间产物（DLL、XamlTest），可随时清空重建 |\n| `tests/` | STA 沙盒测试、契约反射检查、管理器 API / 浏览器 UI 测试 |\n| `tests/_out/` | 测试运行输出（沙盒临时目录、预览截图、测试 exe），可随时清空 |\n\n## 常用命令（在项目根目录执行）\n\n```bash\n# 1. 编译 + 硬校验 + 打包为 JSON\npython \"1_插件/cloud_market/compile_check.py\"\n\n# 2. 同步插件到 site/market 与官网下载区（幂等，不会产生重复卡片）\npython \"2_官网管理器/scripts/build_initial_market.py\"\n\n# 3. STA 沙盒测试（用真实 ajie.dll 跑 Attach、下载、安装、菜单白名单、两列布局）\npython \"1_插件/cloud_market/tests/run_sandbox.py\"\n\n# 4. 备份并安装到本机 CDR（本机调试，普通用户请用 3_安装包 的安装器）\npython \"1_插件/cloud_market/install_to_cdr.py\"\n\n# 5. 重新生成安装包（只含云端插件市场这一个插件）\npython \"3_安装包/build_installer.py\"\n\n# 6. 把网站（含 site/market）一键发布到线上 https://cdrai.top\npython \"2_官网管理器/scripts/deploy_swa.py\"\n```\n","source":""},{"key":"知识库使用说明.md","title":"阿杰插件知识库","text":"# 阿杰插件知识库\n\n> **丢给 AI 写插件 → 只投喂这一份**：[`知识库_阿杰JSON专版_v1.22_20261223.md`](知识库_阿杰JSON专版_v1.22_20261223.md)\n> （文件名沿用 v1.22，**内容基线已对齐 v1.27 运行时**：契约 + XAML/C# 规范 + 薄 SDK + 预检 + 进度条/看门狗 + VGCore 真值 + 避坑 + 操作步骤/皮肤/图标，单文件自洽）\n\n## 文件\n\n| 文件 | 用途 |\n|---|---|\n| `知识库_阿杰JSON专版_v1.22_20261223.md` | **唯一主文件**：整份丢给 AI 即可产出插件 JSON（含操作步骤 / 皮肤 / 图标附录；**默认唯一皮肤 = 机械直角暗黑钛金**，见 §2.1、§8.16 与附录 B） |\n| `UI开发文档_避坑指南_机械直角暗黑钛金_20261224.md` | **UI 定稿完整版**：24 条 UI 必坑（报错原文→根因→修法）、定稿视觉规范、自包含骨架、整壳重建 SOP、离线校验工具 `_wpfcheck`、试错编年史、投喂话术（下次直接出这套界面） |\n| `暗黑钛金皮肤卡_阿杰JSON插件_精简实用版.md` | 精简皮肤卡（与知识库 §2.1 同一套机械直角骨架 + C# 5 接线 + 控件片段 + 11 条自检 + 报错速查，单独投喂也可用） |\n| `暗黑钛金皮肤卡_预览.html` / `皮肤对比预览.html` / `解锁对象风格_暗黑钛金预览.html` | 机械直角暗黑钛金定稿皮肤的浏览器交互预览 |\n| `知识库板块结构_阿杰JSON专版v1.22.xmind` | 知识库 11 大板块思维导图（可编辑） |\n| `插件/ajie_完整包_v1.23_20261223.zip` | 最新归档完整包（解压到 `...\\27\\Programs64\\Addons\\` 即用，内部 `V.txt=1.23 ajie`） |\n| `插件/ajie_完整包_v1.22_20261223.zip` | v1.22 归档包（旧） |\n| `backup/AI投喂卡_阿杰JSON插件_v1.21_20261222.md` | 极简卡（~170 行），只给卡也能写 |\n| `历史归档/` | 全部旧版本包与旧文档（不再维护） |\n\n## 运行时\n\n- 最新运行时基线（2026-12-23）：`V.txt = 1.27 ajie`（`ajie.dll` 60,928 B：运行时 + 薄 SDK + 预检 + 进度窗；`AjieHost.dll` 148,480 B：工具栏/设置窗/编辑器）\n- 注意：现有归档完整包只到 v1.23；v1.24~v1.27 的 DLL 增量在工作区 `C:\\Users\\plasx520\\.loomy\\workspaces\\default\\_build_host_ajie\\`（deploy_v125/126/127.py）与 `_build_sdk\\v20\\`，尚未重新打包归档\n- 插件目录：`...\\27\\Programs64\\Addons\\ajie\\orc\\ai\\`\n","source":""}]]</script>
+<script>
+var DOCS=JSON.parse(document.getElementById('docs-data').textContent);
+var ACTIVE="20261226_180000_000001_云端插件市场.md";
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function inline(s){
+  var codes=[],i=0;
+  s=String(s).replace(/`([^`]+)`/g,function(m,c){codes.push('<code>'+esc(c)+'</code>');return '@@CODE'+(codes.length-1)+'@@';});
+  s=esc(s);
+  s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img alt="$1" src="$2">');
+  s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*]+)\*/g,'$1<em>$2</em>');
+  s=s.replace(/@@CODE(\d+)@@/g,function(m,n){return codes[Number(n)]||''});
+  return s;
+}
+function mdToHtml(md){
+  var lines=String(md||'').replace(/\r\n?/g,'\n').split('\n'),out=[],i=0,n=lines.length;
+  function flushP(buf){if(buf.length){out.push('<p>'+inline(buf.join('<br>'))+'</p>');buf.length=0;}}
+  var p=[];
+  while(i<n){
+    var l=lines[i];
+    if(/^```/.test(l)){flushP(p);var lang=l.slice(3).trim(),code=[];i++;while(i<n&&!/^```/.test(lines[i])){code.push(lines[i]);i++;}i++;out.push('<pre><code>'+esc(code.join('\n'))+'</code></pre>');continue;}
+    if(/^\s*$/.test(l)){flushP(p);i++;continue;}
+    if(/^(#{1,6})\s+(.*)$/.test(l)){flushP(p);var m=l.match(/^(#{1,6})\s+(.*)$/);out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');i++;continue;}
+    if(/^(-{3,}|\*{3,})\s*$/.test(l)){flushP(p);out.push('<hr>');i++;continue;}
+    if(/^>\s?/.test(l)){flushP(p);var q=[];while(i<n&&/^>\s?/.test(lines[i])){q.push(lines[i].replace(/^>\s?/,''));i++;}out.push('<blockquote>'+mdToHtml(q.join('\n'))+'</blockquote>');continue;}
+    if(/^\s*\|/.test(l)&&i+1<n&&/^\s*\|[\s:\-|]+\|\s*$/.test(lines[i+1])){
+      flushP(p);
+      function cells(row){return row.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){return c.trim();});}
+      var head=cells(l),sep=cells(lines[i+1]);i+=2;var rows=[];
+      while(i<n&&/^\s*\|/.test(lines[i])){rows.push(cells(lines[i]));i++;}
+      var h='<table><thead><tr>';for(var c=0;c<head.length;c++)h+='<th>'+inline(head[c])+'</th>';h+='</tr></thead><tbody>';
+      for(var r=0;r<rows.length;r++){h+='<tr>';for(var c2=0;c2<head.length;c2++)h+='<td>'+inline(rows[r][c2]||'')+'</td>';h+='</tr>';}
+      out.push(h+'</tbody></table>');continue;
+    }
+    if(/^\s*([-*+]|\d+\.)\s+/.test(l)){
+      flushP(p);var ordered=/^\s*\d+\.\s+/.test(l),items=[],re=ordered?/^\s*\d+\.\s+/: /^\s*[-*+]\s+/;
+      while(i<n&&re.test(lines[i])){items.push(lines[i].replace(re,''));i++;}
+      var tag=ordered?'ol':'ul',html='<'+tag+'>';for(var k=0;k<items.length;k++)html+='<li>'+inline(items[k])+'</li>';
+      out.push(html+'</'+tag+'>');continue;
+    }
+    p.push(l);i++;
+  }
+  flushP(p);return out.join('\n');
+}
+function renderList(){
+  var q=(document.getElementById('search').value||'').trim().toLowerCase(),el=document.getElementById('list');el.innerHTML='';
+  var shown=0;
+  for(var i=0;i<DOCS.length;i++){
+    var d=DOCS[i];
+    if(q&&(d.title.toLowerCase().indexOf(q)<0&&d.text.toLowerCase().indexOf(q)<0))continue;
+    shown++;var b=document.createElement('button');b.className='doc'+(d.key===ACTIVE?' active':'');
+    b.innerHTML=esc(d.title)+'<small>'+esc(d.key)+'</small>';
+    b.onclick=function(k){return function(){ACTIVE=k;renderList();renderDoc();};}(d.key);
+    el.appendChild(b);
+  }
+  if(!shown)el.innerHTML='<div id="empty">没有匹配文档</div>';
+}
+function renderDoc(){
+  var d=null;for(var i=0;i<DOCS.length;i++)if(DOCS[i].key===ACTIVE){d=DOCS[i];break;}
+  if(!d&&DOCS.length){d=DOCS[0];ACTIVE=d.key;}
+  if(!d){document.getElementById('article').innerHTML='<div id="empty">暂无 Markdown 文档</div>';document.getElementById('docTitle').textContent='';return;}
+  document.getElementById('docTitle').textContent=d.title;
+  document.getElementById('article').innerHTML=mdToHtml(d.text);
+}
+document.getElementById('search').addEventListener('input',renderList);
+document.getElementById('btnCopy').onclick=function(){
+  var d=null;for(var i=0;i<DOCS.length;i++)if(DOCS[i].key===ACTIVE){d=DOCS[i];break;}
+  if(!d)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(d.text);
+  else{var t=document.createElement('textarea');t.value=d.text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
+  this.textContent='已复制 ✓';var b=this;setTimeout(function(){b.textContent='复制 Markdown';},1500);
+};
+document.getElementById('btnExport').onclick=function(){
+  var d=null;for(var i=0;i<DOCS.length;i++)if(DOCS[i].key===ACTIVE){d=DOCS[i];break;}
+  if(!d)return;
+  var a=document.createElement('a'),blob=new Blob([d.text],{type:'text/markdown;charset=utf-8'});
+  a.href=URL.createObjectURL(blob);a.download=d.key;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+};
+renderList();renderDoc();
+</script>
+</body>
+</html>
