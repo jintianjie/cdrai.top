@@ -20,86 +20,6 @@
     "featured": true
   },
   {
-    "name": "🌐 cdrai.top 云端插件市场",
-    "cleanName": "云端插件市场",
-    "icon": "🌐",
-    "version": "2.0.1",
-    "category": "生态与协作",
-    "color": "#38bdf8",
-    "desc": "官方新版云端插件下载器：数据源改为 cdrai.top 官网（不再走七牛），支持一键安装/更新、本地版本比对与 .md 说明书实时预览。",
-    "usage": "解压/下载后放入 orc/ai 或点「插件导入」导入 JSON → 打开下载器即可浏览全部云端插件并一键安装（约 1.5 秒自动进工具栏，免重启）。",
-    "tags": [
-      "插件市场",
-      "官方源",
-      "免重启安装"
-    ],
-    "file": "20261226_180000_000001_云端插件市场.json",
-    "downloadUrl": "downloads/plugins/20261226_180000_000001_云端插件市场.json",
-    "docFile": "云端插件市场_使用说明.md",
-    "sizeKB": 94.6,
-    "featured": true
-  },
-  {
-    "name": "🌐 cdrai.top 云端插件市场",
-    "cleanName": "云端插件市场",
-    "icon": "🌐",
-    "version": "2.0.0",
-    "category": "生态与协作",
-    "color": "#38bdf8",
-    "desc": "官方新版云端插件下载器：数据源改为 cdrai.top 官网（不再走七牛），支持一键安装/更新、本地版本比对与 .md 说明书实时预览。",
-    "usage": "解压/下载后放入 orc/ai 或点「插件导入」导入 JSON → 打开下载器即可浏览全部云端插件并一键安装（约 1.5 秒自动进工具栏，免重启）。",
-    "tags": [
-      "插件市场",
-      "官方源",
-      "免重启安装"
-    ],
-    "file": "20261226_180000_000001_云端插件市场.json",
-    "downloadUrl": "downloads/plugins/20261226_180000_000001_云端插件市场.json",
-    "docFile": "云端插件市场_使用说明.md",
-    "sizeKB": 92.9,
-    "featured": true
-  },
-  {
-    "name": "🌐 cdrai.top 云端插件市场",
-    "cleanName": "云端插件市场",
-    "icon": "🌐",
-    "version": "2.0.0",
-    "category": "生态与协作",
-    "color": "#38bdf8",
-    "desc": "官方新版云端插件下载器：数据源改为 cdrai.top 官网（不再走七牛），支持一键安装/更新、本地版本比对与 .md 说明书实时预览。",
-    "usage": "解压/下载后放入 orc/ai 或点「插件导入」导入 JSON → 打开下载器即可浏览全部云端插件并一键安装（约 1.5 秒自动进工具栏，免重启）。",
-    "tags": [
-      "插件市场",
-      "官方源",
-      "免重启安装"
-    ],
-    "file": "20261226_180000_000001_云端插件市场.json",
-    "downloadUrl": "downloads/plugins/20261226_180000_000001_云端插件市场.json",
-    "docFile": "云端插件市场_使用说明.md",
-    "sizeKB": 92.7,
-    "featured": true
-  },
-  {
-    "name": "🌐 cdrai.top 云端插件市场",
-    "cleanName": "云端插件市场",
-    "icon": "🌐",
-    "version": "2.0.0",
-    "category": "生态与协作",
-    "color": "#38bdf8",
-    "desc": "官方新版云端插件下载器：数据源改为 cdrai.top 官网（不再走七牛），支持一键安装/更新、本地版本比对与 .md 说明书实时预览。",
-    "usage": "解压/下载后放入 orc/ai 或点「插件导入」导入 JSON → 打开下载器即可浏览全部云端插件并一键安装（约 1.5 秒自动进工具栏，免重启）。",
-    "tags": [
-      "插件市场",
-      "官方源",
-      "免重启安装"
-    ],
-    "file": "20261226_180000_000001_云端插件市场.json",
-    "downloadUrl": "downloads/plugins/20261226_180000_000001_云端插件市场.json",
-    "docFile": "云端插件市场_使用说明.md",
-    "sizeKB": 92.7,
-    "featured": true
-  },
-  {
     "name": "🖼 一键PS",
     "cleanName": "一键PS",
     "icon": "🖼",
@@ -526,25 +446,5 @@
     "docFile": "20261225_185111_564409_七牛插件上传器.md",
     "sizeKB": 99.8,
     "featured": false
-  },
-  {
-    "name": "🌐 cdrai.top 云端插件市场",
-    "cleanName": "云端插件市场",
-    "icon": "🌐",
-    "version": "2.0.0",
-    "category": "生态与协作",
-    "color": "#38bdf8",
-    "desc": "官方新版云端插件下载器：数据源改为 cdrai.top 官网（不再走七牛），支持一键安装/更新、本地版本比对与 .md 说明书实时预览。",
-    "usage": "解压/下载后放入 orc/ai 或点「插件导入」导入 JSON → 打开下载器即可浏览全部云端插件并一键安装（约 1.5 秒自动进工具栏，免重启）。",
-    "tags": [
-      "插件市场",
-      "官方源",
-      "免重启安装"
-    ],
-    "file": "20261226_180000_000001_云端插件市场.json",
-    "downloadUrl": "downloads/plugins/20261226_180000_000001_云端插件市场.json",
-    "docFile": "云端插件市场_使用说明.md",
-    "sizeKB": 92.7,
-    "featured": true
   }
 ]
