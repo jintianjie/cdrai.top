@@ -68,6 +68,7 @@
       { key: 'hero', label: '首屏', pos: 0 },
       { key: 'lab', label: '一句话实验室', pos: posOf('lab') },
       { key: 'workshop', label: '不懂代码也能写', pos: posOf('workshop') },
+      { key: 'validator', label: 'AI 验收台', pos: posOf('validator') },
       { key: 'opensource', label: '快捷入口与开源', pos: posOf('quickHub', 'opensource') },
       { key: 'download', label: '免费下载', pos: posOf('download') }
     ];
@@ -304,6 +305,7 @@
       { label: '首屏' },
       { label: '一句话实验室' },
       { label: '不懂代码也能写' },
+      { label: 'AI 验收台' },
       { label: '快捷入口与开源' },
       { label: '免费下载' }
     ];
