@@ -27,7 +27,9 @@
   }
   function isModalOpen() {
     var mo = $('modalOverlay');
-    return !!(mo && mo.style.display && mo.style.display !== 'none');
+    if (mo && mo.style.display && mo.style.display !== 'none') return true;
+    var qs = $('qsLoader');
+    return !!(qs && !qs.hidden);
   }
 
   function computeStops() {
@@ -989,11 +991,145 @@
     playIntro();
   }
 
+  /* =====================================================================
+   * 三、「快速入门」入口 + 慢节奏加载动画 + 完成后显示「阅读全文」
+   * ===================================================================== */
+  var QS_STAGES = [
+    {
+      title: '正在检查安装包与运行环境…',
+      sub: '核对 CorelDRAW 2025 / 2026 与阿杰运行时 v1.27，支持一键安装器与绿色包',
+      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'
+    },
+    {
+      title: '正在为你准备阿杰知识库…',
+      sub: '整理 ajie-knowledge-base.md（127 KB 规范），喂给 DeepSeek / Kimi / 豆包即可',
+      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.5-2-6.5-2-9-1v13c2.5-1 6.5-1 9 1 2.5-2 6.5-2 9-1V5c-2.5-1-6.5-1-9 1z"/><path d="M12 6v13"/></svg>'
+    },
+    {
+      title: '正在整理「一句话造插件」步骤…',
+      sub: '从大白话描述需求，到 AI 输出「名称 / xaml / xaml.cs」3 键 JSON 的完整链路',
+      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>'
+    },
+    {
+      title: '正在生成图文快速入门指南…',
+      sub: '汇总 3 种安装方式、插件存放目录与安全说明，马上为你打开全文入口',
+      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>'
+    }
+  ];
+  var qsRaf = null;
+  var qsDoneFlag = false;
+
+  function resetQsUI() {
+    if (qsRaf) { cancelAnimationFrame(qsRaf); qsRaf = null; }
+    qsDoneFlag = false;
+    $('qsCard').classList.remove('is-done');
+    $('qsLoadingView').style.display = '';
+    $('qsFlowBar').style.display = '';
+    $('qsDoneView').hidden = true;
+    $('qsBadge').className = 'qs-badge';
+    $('qsBadge').innerHTML = '<i></i>快速入门 · 正在加载';
+    $('btnQsCancel').textContent = '取消加载 ✕';
+    $('qsBarFill').classList.remove('done');
+    $('qsBarFill').style.width = '0%';
+    $('qsArc').style.strokeDashoffset = '427.26';
+    $('qsPctNum').textContent = '0';
+    $('qsBarTip').textContent = '请稍候，正在为你整理快速入门内容（约 9 秒，不着急）…';
+    setQsStage(0);
+  }
+
+  function setQsStage(idx) {
+    var st = QS_STAGES[idx];
+    if (!st) return;
+    var iconEl = $('qsRingIcon');
+    if (iconEl.getAttribute('data-si') !== String(idx)) {
+      iconEl.setAttribute('data-si', String(idx));
+      iconEl.innerHTML = st.icon;
+      iconEl.style.animation = 'none';
+      void iconEl.offsetWidth;
+      iconEl.style.animation = '';
+    }
+    $('qsStageTitle').textContent = st.title;
+    $('qsStageSub').textContent = st.sub;
+    document.querySelectorAll('#qsStepList li').forEach(function (li, i) {
+      li.classList.toggle('active', i === idx);
+      li.classList.toggle('done', i < idx);
+    });
+    document.querySelectorAll('#qsFlowBar .qmf-node').forEach(function (n, i) {
+      n.classList.toggle('on', i <= idx);
+    });
+  }
+
+  function showQsDone() {
+    if (qsDoneFlag) return;
+    qsDoneFlag = true;
+    if (qsRaf) { cancelAnimationFrame(qsRaf); qsRaf = null; }
+    $('qsArc').style.strokeDashoffset = '0';
+    $('qsPctNum').textContent = '100';
+    $('qsBarFill').style.width = '100%';
+    $('qsBarFill').classList.add('done');
+    $('qsBarTip').textContent = '加载完成！点击下方「阅读全文」按钮查看完整图文指南';
+    $('qsBadge').className = 'qs-badge done';
+    $('qsBadge').innerHTML = '<i></i>快速入门 · 100% 加载完成';
+    $('btnQsCancel').textContent = '关闭 ✕';
+    $('qsLoadingView').style.display = 'none';
+    $('qsFlowBar').style.display = 'none';
+    $('qsDoneView').hidden = false;
+    $('qsCard').classList.add('is-done');
+  }
+
+  function closeQsLoader() {
+    if (qsRaf) { cancelAnimationFrame(qsRaf); qsRaf = null; }
+    var l = $('qsLoader');
+    if (l) l.hidden = true;
+  }
+
+  function openQsLoader() {
+    var l = $('qsLoader');
+    if (!l) return;
+    resetQsUI();
+    l.hidden = false;
+    var t0 = performance.now();
+    var stageSpan = 2100;      // 每个阶段 2.1 秒，从容可读
+    var totalDur = 8400;       // 主体加载 8.4 秒，随后收尾到完成页
+
+    function tick(now) {
+      if (l.hidden || qsDoneFlag) return;
+      var elapsed = now - t0;
+      var raw = clamp(elapsed / totalDur, 0, 1);
+      // 连续平滑进度（单调递增，不卡顿、不跳跃）
+      var smooth = 0.35 * raw + 0.65 * (raw * raw * (3 - 2 * raw));
+      if (elapsed >= totalDur) {
+        showQsDone();
+        return;
+      }
+      var pct = Math.min(99, Math.floor(smooth * 100));
+      $('qsPctNum').textContent = String(pct);
+      $('qsArc').style.strokeDashoffset = String((427.26 * (1 - smooth)).toFixed(2));
+      $('qsBarFill').style.width = (smooth * 100).toFixed(2) + '%';
+      setQsStage(Math.min(3, Math.floor(elapsed / stageSpan)));
+      qsRaf = requestAnimationFrame(tick);
+    }
+    qsRaf = requestAnimationFrame(tick);
+  }
+
+  function initQuickEntry() {
+    if (!$('btnQuickEntry') || !$('qsLoader')) return;
+    $('btnQuickEntry').addEventListener('click', openQsLoader);
+    $('btnQsCancel').addEventListener('click', closeQsLoader);
+    $('btnQsCloseDone').addEventListener('click', closeQsLoader);
+    window.addEventListener('keydown', function (e) {
+      if ($('qsLoader').hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeQsLoader(); }
+    });
+    window.QSLoader = { open: openQsLoader, close: closeQsLoader, finish: showQsDone };
+  }
+
   function init() {
     initPaging();
     renderDots();
     updateActiveUI();
     initIntro();
+    initQuickEntry();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

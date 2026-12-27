@@ -141,6 +141,73 @@
     </div>
   </div>
 
+  <!-- 快速入门专属加载弹层（慢节奏约 8.5 秒，完成后显示「阅读全文」按钮） -->
+  <div class="qs-loader" id="qsLoader" role="dialog" aria-modal="true" aria-label="快速入门加载页" hidden>
+    <div class="qs-backdrop"></div>
+    <div class="qs-card" id="qsCard">
+      <div class="qs-card-top">
+        <span class="qs-badge" id="qsBadge"><i></i>快速入门 · 正在加载</span>
+        <button type="button" class="qs-cancel-btn" id="btnQsCancel">取消加载 ✕</button>
+      </div>
+
+      <div class="qs-loading-view" id="qsLoadingView">
+        <div class="qs-ring-wrap">
+          <div class="qs-ring-glow"></div>
+          <svg viewBox="0 0 160 160" width="164" height="164" class="qs-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="qsGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(56,189,248,.12)" stroke-width="10"/>
+            <circle class="qs-spin-ring" cx="80" cy="80" r="76" fill="none" stroke="rgba(56,189,248,.3)" stroke-width="1.5" stroke-dasharray="4 10"/>
+            <circle id="qsArc" cx="80" cy="80" r="68" fill="none" stroke="url(#qsGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="427.26" stroke-dashoffset="427.26" transform="rotate(-90 80 80)"/>
+          </svg>
+          <div class="qs-ring-center">
+            <div class="qs-ring-ic" id="qsRingIcon"></div>
+            <div class="qs-ring-pct"><b id="qsPctNum">0</b><span>%</span></div>
+          </div>
+        </div>
+
+        <div class="qs-info-side">
+          <h3 id="qsStageTitle">正在检查安装包与运行环境…</h3>
+          <p class="qs-stage-sub" id="qsStageSub">核对 CorelDRAW 2025 / 2026 与阿杰运行时版本</p>
+          <ul class="qs-step-list" id="qsStepList">
+            <li class="active" data-qstep="0"><span class="qs-ck"></span><div><b>准备安装与运行环境</b><small>一键安装器 / 绿色包，自动识别 CDR 目录</small></div></li>
+            <li data-qstep="1"><span class="qs-ck"></span><div><b>领取阿杰知识库</b><small>ajie-knowledge-base.md · 喂给任意 AI</small></div></li>
+            <li data-qstep="2"><span class="qs-ck"></span><div><b>一句话写出插件</b><small>大白话提需求，AI 输出 3 键 JSON</small></div></li>
+            <li data-qstep="3"><span class="qs-ck"></span><div><b>放进 CorelDRAW 运行</b><small>无需装 VS，导入宿主即可使用</small></div></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="qs-flow-bar" id="qsFlowBar">
+        <span class="qmf-node on">安装器</span><i class="qmf-link"><b></b></i>
+        <span class="qmf-node">知识库</span><i class="qmf-link"><b></b></i>
+        <span class="qmf-node">AI 写代码</span><i class="qmf-link"><b></b></i>
+        <span class="qmf-node">CDR 运行</span>
+      </div>
+
+      <div class="qs-bar-wrap">
+        <div class="qs-bar-track"><i id="qsBarFill"></i></div>
+        <span class="qs-bar-tip" id="qsBarTip">请稍候，正在为你整理快速入门内容（约 9 秒）…</span>
+      </div>
+
+      <div class="qs-done-view" id="qsDoneView" hidden>
+        <div class="qs-done-ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></div>
+        <h3>快速入门已加载完成</h3>
+        <p class="qs-done-desc">从安装运行时、插件存放目录到开源安全说明，全文已准备好，约 2 分钟即可读完。</p>
+        <div class="qs-chap-preview">
+          <span>一、3 种安装方式（任选一种）</span>
+          <span>二、插件放在哪里？</span>
+          <span>三、安全说明（开源版）</span>
+        </div>
+        <a class="qs-read-btn" id="btnQsReadFull" href="docs/index.html?doc=%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B%E4%B8%8E%E5%AE%89%E8%A3%85%E6%8C%87%E5%8D%97.md" title="打开《快速开始与安装指南》全文">阅读全文 <span class="qs-rb-arrow">→</span></a>
+        <button type="button" class="qs-close-done" id="btnQsCloseDone">暂不阅读，关闭窗口</button>
+      </div>
+    </div>
+  </div>
+
   <div class="scroll-progress" id="scrollProgress"></div>
   <div class="bg-grid-overlay" aria-hidden="true"></div>
 
@@ -214,6 +281,20 @@
                 <span class="tip-spark">✦</span> <span id="onePercentTipText">剩下 1% = 你的一句想法。不用写一行代码，说出需求就够了！</span>
               </div>
             </div>
+          </div>
+
+          <!-- 快速入门入口：向右循环动的箭头 + 下方「快速入门」文字 -->
+          <div class="quick-entry-wrap" id="quickEntryWrap">
+            <button type="button" class="quick-entry-btn" id="btnQuickEntry" title="点击进入快速入门引导加载页" aria-haspopup="dialog">
+              <span class="qe-arrow-ring">
+                <svg viewBox="0 0 36 24" width="28" height="19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path class="qe-ch qe-ch1" d="M3 4l8 8-8 8"/>
+                  <path class="qe-ch qe-ch2" d="M15 4l8 8-8 8"/>
+                </svg>
+              </span>
+              <span class="qe-text">快速入门</span>
+            </button>
+            <span class="qe-side-hint">第一次用？点这里带你走一遍完整流程</span>
           </div>
 
           <p class="hero-subtitle" id="heroSubtitle">把一份知识库丢给任何能聊天的 AI，说出你想要的功能，就能一键拿回可直接拖进 CorelDRAW 运行的插件。不懂 C#？不懂代码？都没关系。</p>
