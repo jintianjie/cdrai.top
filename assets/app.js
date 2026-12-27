@@ -278,22 +278,31 @@
     draw();
   }
 
-  /* ---------------- Hero 右侧模拟 CDR 画布 ---------------- */
-  var heroShapes = [], heroRAF = null, heroAnimStart = 0;
-  function resetHeroShapes() {
-    heroShapes = [
-      { type: 'rect', x: 120, y: 75, tx: 120, ty: 75, w: 78, h: 52, tw: 78, th: 52, color: '#e11d48', text: '标签 A' },
-      { type: 'rect', x: 390, y: 190, tx: 390, ty: 190, w: 90, h: 46, tw: 90, th: 46, color: '#2563eb', text: '包装 B' },
-      { type: 'ellipse', x: 265, y: 205, tx: 265, ty: 205, w: 64, h: 64, tw: 64, th: 64, color: '#f59e0b', text: '贴纸 C' },
-      { type: 'text', x: 470, y: 80, tx: 470, ty: 80, w: 86, h: 34, tw: 86, th: 34, color: '#334155', text: 'CDRAI 2026' }
+  /* ---------------- Hero 右侧模拟 CDR 画布（CDR 2026 风格） ---------------- */
+  var heroShapes = [], heroRAF = null, heroSelected = -1, heroTool = 'pick';
+  // 逻辑坐标 600x360：左标尺宽 18，顶标尺高 22；A4 竖版白纸居中偏右
+  var A4 = { px: 200, py: 32, pw: 212, ph: 300 };
+
+  function defaultHeroShapes() {
+    return [
+      { type: 'rect', x: 262, y: 112, tx: 262, ty: 112, w: 62, h: 38, tw: 62, th: 38, color: '#e11d48', text: '标签 A' },
+      { type: 'rect', x: 350, y: 228, tx: 350, ty: 228, w: 64, h: 38, tw: 64, th: 38, color: '#2563eb', text: '包装 B' },
+      { type: 'ellipse', x: 306, y: 210, tx: 306, ty: 210, w: 50, h: 50, tw: 50, th: 50, color: '#f59e0b', text: '贴纸 C' },
+      { type: 'text', x: 306, y: 70, tx: 306, ty: 70, w: 116, h: 24, tw: 116, th: 24, color: '#1e293b', text: 'CDRAI 2026' }
     ];
-    heroAnimStart = performance.now();
+  }
+
+  function resetHeroShapes() {
+    heroShapes = defaultHeroShapes();
+    heroSelected = 0;
   }
 
   function drawHeroCanvas() {
     var cv = $('heroCanvasSim');
     if (!cv) return;
     var ctx = cv.getContext('2d');
+    resetHeroShapes();
+
     function syncSimSize() {
       var r = cv.getBoundingClientRect();
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -304,25 +313,92 @@
     if (window.ResizeObserver) { new ResizeObserver(syncSimSize).observe(cv); }
     window.addEventListener('resize', syncSimSize);
 
+    function drawRulers() {
+      var W = 600, H = 360;
+      // 左标尺与顶标尺
+      ctx.fillStyle = '#35373b'; ctx.fillRect(0, 0, W, 22); ctx.fillRect(0, 0, 18, H);
+      ctx.fillStyle = '#25272a'; ctx.fillRect(0, 0, 18, 22);
+      ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, 22.5); ctx.lineTo(W, 22.5); ctx.moveTo(18.5, 22); ctx.lineTo(18.5, H); ctx.stroke();
+      // 刻度与数字
+      ctx.fillStyle = '#c7cbd1'; ctx.font = '9px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      var pageLeftX = A4.px, pageCenterX = A4.px + A4.pw / 2;
+      for (var i = -3; i <= 8; i++) {
+        var gx = pageCenterX + i * 52;
+        if (gx < 26 || gx > W - 12) continue;
+        ctx.strokeStyle = '#8b9098'; ctx.beginPath(); ctx.moveTo(gx, 22); ctx.lineTo(gx, 14); ctx.stroke();
+        ctx.fillText(Math.abs(i) * 40 === 0 ? '0' : String(Math.abs(i) * 40), gx, 10);
+        for (var k = 1; k < 4; k++) {
+          ctx.beginPath(); ctx.moveTo(gx + k * 13, 22); ctx.lineTo(gx + k * 13, 18); ctx.stroke();
+        }
+      }
+      ctx.textAlign = 'right'; ctx.fillStyle = '#aeb4bc'; ctx.font = '9px "Microsoft YaHei"';
+      ctx.fillText('毫米', W - 5, 14);
+      // 左竖向刻度
+      ctx.textAlign = 'center';
+      for (var j = 0; j < 12; j++) {
+        var gy = 32 + j * 28;
+        ctx.beginPath(); ctx.moveTo(18, gy); ctx.lineTo(10, gy); ctx.stroke();
+      }
+      ctx.save(); ctx.translate(9, 180); ctx.rotate(-Math.PI / 2); ctx.fillStyle = '#aeb4bc'; ctx.fillText('1', 0, 3); ctx.restore();
+    }
+
+    function drawHandles(s) {
+      var x = s.x, y = s.y, w = s.w, h = s.h;
+      ctx.save();
+      ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 1;
+      if (s.type === 'ellipse') {
+        ctx.beginPath(); ctx.ellipse(x, y, w / 2 + 4, h / 2 + 4, 0, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.strokeRect(x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8);
+      }
+      // CDR 标志性 8 个控制小方块
+      var pts = [
+        [x - w / 2 - 4, y - h / 2 - 4], [x, y - h / 2 - 4], [x + w / 2 + 4, y - h / 2 - 4],
+        [x - w / 2 - 4, y], [x + w / 2 + 4, y],
+        [x - w / 2 - 4, y + h / 2 + 4], [x, y + h / 2 + 4], [x + w / 2 + 4, y + h / 2 + 4]
+      ];
+      for (var i = 0; i < pts.length; i++) {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 1;
+        ctx.fillRect(pts[i][0] - 2.5, pts[i][1] - 2.5, 5, 5);
+        ctx.strokeRect(pts[i][0] - 2.5, pts[i][1] - 2.5, 5, 5);
+      }
+      // 中心 ×
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3);
+      ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function frame(now) {
       syncSimSize();
-      ctx.setTransform(cv.width / 600, 0, 0, cv.height / 330, 0, 0);
-      var W = 600, H = 330;
-      ctx.fillStyle = '#0d1832'; ctx.fillRect(0, 0, W, H);
-      // 页面白纸（数学坐标演示）
-      var px = 70, py = 28, pw = W - 140, ph = H - 56;
+      ctx.setTransform(cv.width / 600, 0, 0, cv.height / 360, 0, 0);
+      var W = 600, H = 360;
+      // CDR 深灰工作区背景
+      ctx.fillStyle = '#3b3d40'; ctx.fillRect(0, 0, W, H);
+      // 轻微环境光
+      var g = ctx.createRadialGradient(310, 170, 30, 310, 170, 340);
+      g.addColorStop(0, 'rgba(255,255,255,.04)'); g.addColorStop(1, 'rgba(0,0,0,.12)');
+      ctx.fillStyle = g; ctx.fillRect(18, 22, W - 18, H - 22);
+
+      // A4 白纸（竖版 210x297）
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(px, py, pw, ph);
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetX = 3; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(A4.px, A4.py, A4.pw, A4.ph);
       ctx.restore();
-      ctx.strokeStyle = 'rgba(56,189,248,.25)'; ctx.lineWidth = 1; ctx.strokeRect(px, py, pw, ph);
-      // 页角标尺
-      ctx.fillStyle = '#64748b'; ctx.font = '10px Consolas';
-      ctx.fillText('0', px - 4, py + ph + 14); ctx.fillText('100 mm', px + 120, py + ph + 14); ctx.fillText('200 mm', px + 285, py + ph + 14);
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 0.8; ctx.strokeRect(A4.px - 0.5, A4.py - 0.5, A4.pw + 1, A4.ph + 1);
+
+      drawRulers();
+
+      // 页内参考细线（视觉装饰）
+      ctx.strokeStyle = 'rgba(37,99,235,.08)'; ctx.lineWidth = 1;
+      ctx.strokeRect(A4.px + 14, A4.py + 14, A4.pw - 28, A4.ph - 28);
 
       heroShapes.forEach(function (s) {
-        s.x += (s.tx - s.x) * 0.12; s.y += (s.ty - s.y) * 0.12;
-        s.w += (s.tw - s.w) * 0.12; s.h += (s.th - s.h) * 0.12;
+        s.x += (s.tx - s.x) * 0.2; s.y += (s.ty - s.y) * 0.2;
+        s.w += (s.tw - s.w) * 0.2; s.h += (s.th - s.h) * 0.2;
         ctx.save();
         ctx.fillStyle = s.color;
         ctx.strokeStyle = s.outlineColor || 'transparent';
@@ -330,74 +406,160 @@
         if (s.type === 'ellipse') {
           ctx.beginPath(); ctx.ellipse(s.x, s.y, s.w / 2, s.h / 2, 0, 0, Math.PI * 2); ctx.fill();
           if (s.outlineW) ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Microsoft YaHei'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(s.text, s.x, s.y);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 10px "Microsoft YaHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          if (s.w >= 30) ctx.fillText(s.text, s.x, s.y);
         } else if (s.type === 'text') {
-          ctx.fillStyle = s.color; ctx.font = 'bold 17px Microsoft YaHei'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          if (s.curved) { ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.2; ctx.strokeText(s.text, s.x, s.y); }
-          else ctx.fillText(s.text, s.x, s.y);
+          ctx.fillStyle = s.color; ctx.font = 'bold 15px "Microsoft YaHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(s.text, s.x, s.y);
         } else {
           ctx.fillRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h);
           if (s.outlineW) { ctx.strokeRect(s.x - s.w / 2, s.y - s.h / 2, s.w, s.h); }
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Microsoft YaHei'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Microsoft YaHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(s.text, s.x, s.y);
         }
-        // 选中控制手柄
-        ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]); ctx.strokeRect(s.x - s.w / 2 - 4, s.y - s.h / 2 - 4, s.w + 8, s.h + 8); ctx.setLineDash([]);
-        ctx.fillStyle = '#0ea5e9';
-        ctx.fillRect(s.x - s.w / 2 - 6, s.y - s.h / 2 - 6, 4, 4);
-        ctx.fillRect(s.x + s.w / 2 + 2, s.y + s.h / 2 + 2, 4, 4);
         ctx.restore();
       });
+
+      if (heroSelected >= 0 && heroSelected < heroShapes.length) drawHandles(heroShapes[heroSelected]);
+
       requestAnimationFrame(frame);
     }
-    resetHeroShapes();
     if (!heroRAF) { heroRAF = true; requestAnimationFrame(frame); }
 
     function log(msg, cls) {
       var term = $('heroTerm');
+      if (!term) return;
       var t = new Date();
       var ts = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ':' + ('0' + t.getSeconds()).slice(-2);
+      term.innerHTML = '';
       var div = document.createElement('div');
-      div.innerHTML = '<span class="t-time">[' + ts + ']</span> ' + (cls === 'ai' ? '<span class="t-ai">AI</span> ' : '<span class="t-ok">OK</span> ');
-      div.appendChild(document.createTextNode(msg));
+      div.innerHTML = '<span class="t-time">[' + ts + ']</span> <span class="' + (cls === 'ai' ? 't-ai' : 't-ok') + '">' + (cls === 'ai' ? 'AI 执行' : 'CDR') + '</span> ' + msg;
       term.appendChild(div);
-      while (term.children.length > 2) term.removeChild(term.firstChild);
     }
+    log('就绪：点选或拖动纸上的对象，或用左侧工具在纸上点击创建', 'ok');
+
+    // 鼠标在画布上的交互（逻辑坐标转换）
+    function toLogic(e) {
+      var r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * 600 / r.width, y: (e.clientY - r.top) * 360 / r.height };
+    }
+    function hitShape(x, y) {
+      for (var i = heroShapes.length - 1; i >= 0; i--) {
+        var s = heroShapes[i];
+        if (s.type === 'ellipse') {
+          var dx = (x - s.x) / (s.w / 2 + 3), dy = (y - s.y) / (s.h / 2 + 3);
+          if (dx * dx + dy * dy <= 1) return i;
+        } else if (Math.abs(x - s.x) <= Math.max(s.w / 2, s.type === 'text' ? 50 : 0) + 4 && Math.abs(y - s.y) <= s.h / 2 + 5) {
+          return i;
+        }
+      }
+      return -1;
+    }
+    var dragInfo = null;
+    cv.addEventListener('mousedown', function (e) {
+      var p = toLogic(e);
+      var inPage = p.x >= A4.px && p.x <= A4.px + A4.pw && p.y >= A4.py && p.y <= A4.py + A4.ph;
+      if (heroTool === 'pick') {
+        var idx = hitShape(p.x, p.y);
+        heroSelected = idx;
+        if (idx >= 0) {
+          var s = heroShapes[idx];
+          dragInfo = { obj: s, ox: p.x - s.x, oy: p.y - s.y };
+          cv.style.cursor = 'grabbing';
+          log('已选中对象「' + s.text + '」——可拖动移动，或点击下方色板填充颜色');
+        } else {
+          log(inPage ? '未选中对象（点击对象可选中；切换左侧工具可在纸上创建）' : '工作区桌面');
+        }
+      } else if (inPage) {
+        var colors = ['#2563eb', '#e11d48', '#16a34a', '#d97706', '#7c3aed', '#0ea5e9'];
+        var col = colors[heroShapes.length % colors.length];
+        var obj;
+        if (heroTool === 'rect') {
+          obj = { type: 'rect', x: p.x, y: p.y, tx: p.x, ty: p.y, w: 52, h: 34, tw: 52, th: 34, color: col, text: '矩形' };
+        } else if (heroTool === 'ellipse') {
+          obj = { type: 'ellipse', x: p.x, y: p.y, tx: p.x, ty: p.y, w: 40, h: 40, tw: 40, th: 40, color: col, text: '' };
+        } else {
+          obj = { type: 'text', x: p.x, y: p.y, tx: p.x, ty: p.y, w: 70, h: 22, tw: 70, th: 22, color: '#1e293b', text: '新文本' };
+        }
+        heroShapes.push(obj);
+        heroSelected = heroShapes.length - 1;
+        log('已创建' + (heroTool === 'rect' ? '矩形' : heroTool === 'ellipse' ? '椭圆' : '美术字') + '对象（app.ActiveLayer.' + (heroTool === 'text' ? 'CreateArtisticText' : heroTool === 'rect' ? 'CreateRectangle' : 'CreateEllipse') + '）', 'ai');
+      }
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!dragInfo) return;
+      var p = toLogic(e);
+      var nx = Math.max(A4.px + 12, Math.min(A4.px + A4.pw - 12, p.x - dragInfo.ox));
+      var ny = Math.max(A4.py + 12, Math.min(A4.py + A4.ph - 12, p.y - dragInfo.oy));
+      dragInfo.obj.x = dragInfo.obj.tx = nx;
+      dragInfo.obj.y = dragInfo.obj.ty = ny;
+    });
+    window.addEventListener('mouseup', function () {
+      if (dragInfo) { log('对象位置已移动至 x=' + (dragInfo.obj.x - A4.px).toFixed(1) + ', y=' + (dragInfo.obj.y - A4.py).toFixed(1) + '（PositionX / PositionY）'); }
+      dragInfo = null;
+      cv.style.cursor = heroTool === 'pick' ? 'default' : 'crosshair';
+    });
+
+    // 左侧工具箱切换
+    qsa('#cdrToolbox [data-cdr-tool]').forEach(function (btn) {
+      btn.onclick = function () {
+        heroTool = btn.getAttribute('data-cdr-tool');
+        qsa('#cdrToolbox .tl-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        cv.style.cursor = heroTool === 'pick' ? 'default' : 'crosshair';
+        var tipMap = { pick: '挑选工具：点击对象选中、按住拖动位置', rect: '矩形工具：在 A4 白纸上单击放置矩形', ellipse: '椭圆工具：在 A4 白纸上单击放置椭圆', text: '文本工具：在 A4 白纸上单击放置文字' };
+        log(tipMap[heroTool] || '切换工具', 'ok');
+      };
+    });
+
+    // 底部调色板填充
+    qsa('#cdrPalette [data-color]').forEach(function (sw) {
+      sw.onclick = function () {
+        if (heroSelected < 0 || !heroShapes[heroSelected]) {
+          log('请先点击选中一个对象，再点击色板填充颜色');
+          return;
+        }
+        var c = sw.getAttribute('data-color');
+        heroShapes[heroSelected].color = c;
+        heroShapes[heroSelected].outlineColor = c === '#ffffff' ? '#334155' : '';
+        heroShapes[heroSelected].outlineW = c === '#ffffff' ? 1 : 0;
+        qsa('#cdrPalette .cdr-sw').forEach(function (x) { x.classList.toggle('active', x === sw); });
+        log('sh.Fill.ApplyUniformFill(...) 填充颜色 ' + c + ' 成功', 'ai');
+      };
+    });
 
     qsa('[data-hero-act]').forEach(function (btn) {
       btn.onclick = function () {
         var act = btn.getAttribute('data-hero-act');
         qsa('[data-hero-act]').forEach(function (b) { b.classList.toggle('active', b === btn && act !== 'reset'); });
         if (act === 'align') {
+          heroShapes = defaultHeroShapes();
           heroShapes.forEach(function (s, i) {
-            s.tx = 170 + (i % 2) * 260; s.ty = 110 + Math.floor(i / 2) * 120;
+            s.tx = 260 + (i % 2) * 92; s.ty = 122 + Math.floor(i / 2) * 100;
           });
-          log('执行「六向对齐」：遍历选区 4 个对象 → 网格对齐完成', 'ai');
+          heroSelected = 0;
+          log('执行「对齐与分布」：选区对象 → 网格均匀分布完成', 'ai');
         } else if (act === 'circle') {
           heroShapes = [];
+          heroSelected = -1;
           var n = 0;
-          for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++) {
-            heroShapes.push({ type: 'ellipse', x: 300, y: 160, tx: 175 + c * 62, ty: 95 + r * 62, w: 42, h: 42, tw: 42, th: 42, color: '#2563eb', text: String(++n) });
+          for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) {
+            heroShapes.push({ type: 'ellipse', x: 306, y: 185, tx: 252 + c * 54, ty: 88 + r * 62, w: 36, h: 36, tw: 36, th: 36, color: '#2563eb', text: String(++n) });
           }
-          log('AI 生成循环：CreateEllipse + CreateArtisticText × 15 已上画布', 'ai');
+          log('生成编号圆：CreateEllipse + CreateArtisticText × 12 已上 A4 画布', 'ai');
         } else if (act === 'color') {
-          heroShapes.forEach(function (s) { s.color = '#1d4ed8'; });
-          log('sh.Fill.ApplyUniformFill(app.CreateRGBColor(29,78,216)) 执行成功');
+          heroShapes.forEach(function (s) { s.color = '#2563eb'; });
+          log('sh.Fill.ApplyUniformFill(app.CreateRGBColor(37,99,235)) 全部改为科技蓝');
         } else if (act === 'border') {
-          heroShapes.forEach(function (s) { s.outlineColor = '#ef4444'; s.outlineW = 3.5; });
+          heroShapes.forEach(function (s) { s.outlineColor = '#ef4444'; s.outlineW = 2.5; });
           log('Outline.Width = 0.8mm · Outline.Color = 中国红 已应用');
         } else if (act === 'reset') {
           resetHeroShapes();
-          log('画布已重置，可以继续点按上方按钮体验');
+          heroTool = 'pick';
+          qsa('#cdrToolbox .tl-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-cdr-tool') === 'pick'); });
+          log('画布已重置为初始 4 个对象');
         }
       };
     });
-    // 首次进入视野自动演示一次对齐
-    setTimeout(function () {
-      heroShapes.forEach(function (s, i) { s.tx = 170 + (i % 2) * 260; s.ty = 105 + Math.floor(i / 2) * 125; });
-    }, 1400);
   }
 
   /* ---------------- 实验室：模拟生成与真实插件 ---------------- */

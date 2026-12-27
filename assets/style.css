@@ -650,8 +650,9 @@ body::before { background: linear-gradient(180deg, #0c1933 0%, #0b162c 38%, #0a1
   .plugin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1080px) {
-  .hero-grid { grid-template-columns: 1fr; }
-  .docs-shell { grid-template-columns: 250px 1fr; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy, .hero-demo-wrap, .cdr-window { min-width: 0; max-width: 100%; }
+  .docs-shell { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
   .container, .hero-grid { width: calc(100% - 32px); }
@@ -667,4 +668,85 @@ body::before { background: linear-gradient(180deg, #0c1933 0%, #0b162c 38%, #0a1
   .hero-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .hero-ctas .btn-lg { width: auto; justify-content: center; padding: 12px 10px; font-size: 13px; }
   .hero-ctas #ctaPrimary { grid-column: 1 / -1; }
+}
+
+/* ===== CDR 2026 真实窗口外观模拟器 ===== */
+.cdr-window { background: #26282b; border: 1px solid #17181b; border-radius: 8px; overflow: hidden; box-shadow: 0 28px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(56,189,248,.08); font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; color: #e2e5e9; user-select: none; }
+.cdr-titlebar { display: flex; align-items: center; gap: 8px; background: #1f2124; padding: 8px 10px 8px 12px; border-bottom: 1px solid #16171a; font-size: 12.5px; }
+.cdr-logo { display: inline-flex; align-items: center; }
+.cdr-win-title { color: #eef2f6; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdr-live-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: #6ee7b7; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.25); border-radius: 20px; padding: 1px 8px; white-space: nowrap; }
+.cdr-live-badge i { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+.cdr-win-ctrl { display: flex; gap: 2px; margin-left: 4px; }
+.cdr-win-ctrl span { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 20px; font-size: 11px; color: #b9bec7; border-radius: 4px; cursor: default; }
+.cdr-win-ctrl span:hover { background: #383b40; color: #fff; }
+
+.cdr-menubar { display: flex; align-items: center; flex-wrap: wrap; background: #282a2e; padding: 4px 8px; gap: 2px 11px; font-size: 11.5px; color: #dfe3e8; border-bottom: 1px solid #202226; }
+.cdr-menubar span { cursor: default; padding: 2px 2px; border-radius: 3px; }
+.cdr-menubar span:hover { background: #3b3f46; color: #fff; }
+
+.cdr-stdbar { display: flex; align-items: center; gap: 9px; background: #2d2f33; padding: 4px 12px; font-size: 11.5px; color: #cfd4db; border-bottom: 1px solid #23252a; }
+.st-ic { display: inline-flex; align-items: center; font-size: 11px; color: #c6ccd5; opacity: .9; }
+.st-ic.blue { color: #38bdf8; font-weight: 700; font-size: 11px; }
+.st-sep { width: 1px; height: 15px; background: rgba(255,255,255,.12); display: inline-block; }
+.st-zoom { background: #202226; border: 1px solid #3a3d44; padding: 1px 7px; border-radius: 3px; font-family: Consolas, monospace; font-size: 11px; color: #e5e7eb; }
+
+.cdr-propbar { display: flex; align-items: center; gap: 10px; background: #2b2d31; padding: 4px 12px; font-size: 11.5px; color: #d5d9df; border-bottom: 1px solid #1f2125; flex-wrap: wrap; }
+.pp-box { background: #202226; border: 1px solid #3c3f46; border-radius: 3px; padding: 2px 16px 2px 8px; }
+.pp-dims { display: flex; gap: 5px; }
+.pp-dims span { background: #202226; border: 1px solid #3c3f46; border-radius: 3px; padding: 1px 8px; font-family: Consolas, monospace; font-size: 11px; }
+.pp-ic { color: #9ca3af; border: 1px solid #3c3f46; padding: 0 4px; border-radius: 3px; background: #24262a; font-size: 12px; }
+.pp-unit { background: #202226; border: 1px solid #3c3f46; border-radius: 3px; padding: 2px 8px; }
+
+.cdr-addon-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px !important; background: #26282b !important; padding: 6px 10px !important; border-bottom: 1px solid #191b1e !important; }
+.cdr-sel-ic { color: #e5e7eb; display: inline-flex; padding: 3px; background: rgba(37,99,235,.35); border-radius: 3px; border: 1px solid rgba(56,189,248,.35); }
+.cdr-ajie-name { font-weight: 800; color: #f3f4f6; font-size: 13px; margin: 0 2px; letter-spacing: 1px; }
+.cdr-dd { font-size: 11.5px; color: #e5e7eb; background: #32353b; border: 1px solid #434750; border-radius: 4px; padding: 3px 7px; cursor: default; }
+.cdr-dd:hover { background: #3e424b; }
+.cdr-addon-bar .tb-btn { background: #30333a; border: 1px solid #464b55; color: #eef2f7; padding: 4px 9px; font-size: 12px; border-radius: 4px; }
+.cdr-addon-bar .tb-btn:hover { background: #3d424d; border-color: #60a5fa; color: #fff; transform: none; }
+.cdr-addon-bar .tb-btn.active { background: rgba(37,99,235,.35); border-color: rgba(96,165,250,.6); color: #fff; }
+
+.cdr-docbar { display: flex; align-items: center; gap: 6px; background: #303236; padding: 4px 8px 0; border-bottom: 1px solid #1b1c1f; }
+.cdr-doc-tab { background: #1f6fb2; color: #fff; font-size: 11.5px; padding: 4px 14px 4px 10px; border-radius: 3px 3px 0 0; font-weight: 600; }
+.cdr-doc-plus { color: #cbd5e1; font-size: 14px; padding: 0 5px 2px; }
+.cdr-dock-tip { margin-left: auto; font-size: 10.5px; color: #a8b0bc; padding-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cdr-workspace { display: flex; align-items: stretch; background: #3b3d40; position: relative; }
+.cdr-toolbox { width: 34px; flex-shrink: 0; background: #2b2d31; border-right: 1px solid #1e2023; display: flex; flex-direction: column; align-items: center; padding: 4px 0; gap: 2px; z-index: 3; }
+.tl-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; background: transparent; color: #d4d8de; border-radius: 4px; cursor: pointer; padding: 0; }
+.tl-btn:hover { background: #3d4047; color: #fff; }
+.tl-btn.active { background: #1d6fa5; border-color: rgba(125,211,252,.5); color: #fff; }
+.tl-sep { width: 20px; height: 1px; background: rgba(255,255,255,.14); margin: 4px 0; }
+.tl-ic { width: 28px; height: 26px; display: flex; align-items: center; justify-content: center; color: #9aa1ab; }
+
+.cdr-canvas-wrap { flex: 1; min-width: 0; position: relative; background: #3b3d40; }
+#heroCanvasSim { display: block; width: 100%; aspect-ratio: 600 / 360; height: auto; }
+.cdr-right-dock { width: 24px; flex-shrink: 0; background: #2b2d31; border-left: 1px solid #1e2023; display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 14px; color: #a5acb6; font-size: 12px; }
+
+.cdr-pagebar { display: flex; align-items: center; gap: 10px; background: #2b2d31; border-top: 1px solid #1e2023; padding: 3px 12px; font-size: 11px; color: #c5cbd3; }
+.pg-arrows { letter-spacing: 3px; color: #9ca3af; font-size: 10px; }
+.pg-cur { background: #1d4ed8; color: #fff; padding: 1px 14px; border-radius: 3px; margin-left: 4px; }
+.pg-plus { margin-left: 2px; }
+
+.cdr-palette { display: flex; align-items: center; gap: 2px; background: #2b2d31; padding: 4px 10px 5px 34px; overflow-x: auto; scrollbar-width: none; }
+.cdr-palette::-webkit-scrollbar { display: none; }
+.cdr-sw { flex: 1 0 14px; min-width: 12px; max-width: 26px; height: 13px; border: 1px solid rgba(0,0,0,.4); border-radius: 2px; cursor: pointer; padding: 0; transition: transform .12s; }
+.cdr-sw:hover { transform: scaleY(1.35); z-index: 2; }
+.cdr-sw.active { outline: 1.5px solid #38bdf8; outline-offset: 1px; }
+
+.demo-terminal.cdr-statusbar { background: #232529; border-top: 1px solid #17181b; padding: 6px 12px; min-height: 30px; font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif; font-size: 11.5px; color: #cbd5e1; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+.cdr-statusbar .t-time { color: #7f8894; font-family: Consolas, monospace; margin-right: 4px; }
+.cdr-statusbar .t-ai { color: #60a5fa; font-weight: 700; }
+.cdr-statusbar .t-ok { color: #34d399; font-weight: 700; }
+
+.cdr-statusbar > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+@media (max-width: 680px) {
+  .cdr-menubar { gap: 2px 8px; font-size: 10.5px; }
+  .cdr-dock-tip { display: none; }
+  .pp-dims { display: none; }
+  .cdr-stdbar { gap: 7px; padding: 4px 8px; }
+  .cdr-live-badge { font-size: 9.5px; padding: 1px 6px; }
+  .cdr-addon-bar .tb-btn { padding: 3px 7px; font-size: 11px; }
 }
