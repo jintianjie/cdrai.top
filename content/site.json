@@ -7,6 +7,8 @@
   "siteRepoUrl": "https://github.com/jintianjie/cdrai.top",
   "author": "晋天杰",
   "announcement": "我的插件只是媒介，你到想法才是插件",
+  "navDlText": "⬇ 立即下载",
+  "navDlUrl": "downloads/cdrai-ajie-v1.27-setup.exe",
   "nav": [
     {
       "label": "首页",
@@ -44,7 +46,7 @@
     "bigPercent": 99,
     "percentLabel": "代码由 AI 编写",
     "onePercentText": "剩下 1% = 你的一句话想法",
-    "subtitle": "把一份知识库丢给任何能聊天的 AI，说出你想要的功能，就能一键拿回可直接拖进 CorelDRAW 运行的插件。不懂 C#？不懂代码？都没关系，AI 写 99%，你出 1% 的创意。",
+    "subtitle": "先丢知识库，后说需求生成文件丢给插件。完工",
     "ctaPrimaryText": "免费下载一键安装器",
     "ctaPrimaryUrl": "downloads/cdrai-ajie-v1.27-setup.exe",
     "ctaSecondaryText": "下载完整绿色包 .zip",

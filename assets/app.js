@@ -28,6 +28,95 @@
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
+  /* ---------------- 链接与顶部公告栏工具 ---------------- */
+  function normalizeUrl(raw) {
+    var u = String(raw == null ? '' : raw).trim();
+    if (!u) return '';
+    if (/^(https?:)?\/\//i.test(u) || /^(mailto:|tel:|#|\/|\.)/i.test(u)) return u;
+    // 形如 example.com/xxx.zip 或 www.example.com 的裸域名自动补 https://
+    if (/^[\w-]+(\.[\w-]+)+\//.test(u) || /^www\./i.test(u)) return 'https://' + u;
+    return u;
+  }
+  function applyLink(el, rawUrl, keepDownload) {
+    if (!el) return;
+    var url = normalizeUrl(rawUrl);
+    if (!url) return;
+    var isExt = /^(https?:)?\/\//i.test(url) || /^mailto:/i.test(url);
+    el.setAttribute('href', url);
+    if (isExt) {
+      el.removeAttribute('download');
+      el.setAttribute('target', '_blank');
+      el.setAttribute('rel', 'noopener');
+    } else {
+      el.removeAttribute('target');
+      el.removeAttribute('rel');
+      if (keepDownload) el.setAttribute('download', '');
+    }
+  }
+  function parseAnnouncementItems(raw) {
+    return String(raw == null ? '' : raw).split(/\r?\n/).map(function (line) {
+      line = line.trim();
+      if (!line) return null;
+      var parts = line.split(/\s*[|｜]\s*/);
+      var text = (parts[0] || '').trim();
+      if (!text) return null;
+      return { text: text, url: (parts[1] || '').trim(), label: (parts[2] || '').trim() };
+    }).filter(Boolean);
+  }
+  var annTimer = null;
+  function applyAnnouncements(raw) {
+    var txt = $('announceText');
+    if (!txt) return;
+    if (annTimer) { clearInterval(annTimer); annTimer = null; }
+    var items = parseAnnouncementItems(raw);
+    if (!items.length) return;
+    var bar = $('announceBar');
+    var link = qs('.announce-link', bar || document);
+    if (link && link.dataset.defHref == null) {
+      link.dataset.defHref = link.getAttribute('href') || '';
+      link.dataset.defText = link.textContent || '立即查看 →';
+    }
+    var idx = 0;
+    function paint(i, animate) {
+      var it = items[i];
+      function put() {
+        txt.textContent = it.text;
+        if (!link) return;
+        if (it.url) {
+          applyLink(link, it.url);
+          link.textContent = it.label || '立即查看 →';
+          link.style.display = '';
+        } else if (items.length === 1) {
+          link.setAttribute('href', link.dataset.defHref || '#download');
+          link.removeAttribute('target');
+          link.removeAttribute('rel');
+          link.textContent = link.dataset.defText || '立即查看 →';
+          link.style.display = '';
+        } else {
+          link.style.display = 'none';
+        }
+      }
+      if (!animate) { put(); return; }
+      txt.classList.remove('ann-in'); txt.classList.add('ann-out');
+      if (link) { link.classList.remove('ann-in'); link.classList.add('ann-out'); }
+      setTimeout(function () {
+        put();
+        txt.classList.remove('ann-out'); txt.classList.add('ann-in');
+        if (link) { link.classList.remove('ann-out'); link.classList.add('ann-in'); }
+        setTimeout(function () { txt.classList.remove('ann-in'); if (link) link.classList.remove('ann-in'); }, 420);
+      }, 240);
+    }
+    paint(0, false);
+    if (items.length > 1) {
+      annTimer = setInterval(function () {
+        if (document.hidden) return;
+        if (bar && bar.matches && bar.matches(':hover')) return;
+        idx = (idx + 1) % items.length;
+        paint(idx, true);
+      }, 4200);
+    }
+  }
+
   function toast(msg, type) {
     var box = $('toastBox');
     if (!box) return;
@@ -64,7 +153,9 @@
       if ($('footerBrand')) $('footerBrand').textContent = s.brand;
     }
     if (s.brandSub && $('brandSub')) $('brandSub').textContent = s.brandSub;
-    if (s.announcement && $('announceText')) $('announceText').textContent = s.announcement;
+    if (s.announcement) applyAnnouncements(s.announcement);
+    if (s.navDlText && $('navDlBtn')) $('navDlBtn').textContent = s.navDlText;
+    if (s.navDlUrl && $('navDlBtn')) applyLink($('navDlBtn'), s.navDlUrl, true);
     if (s.githubUrl) {
       ['navGithub', 'btnStar', 'dlGithubBtn', 'footerGithub'].forEach(function (id) { if ($(id)) $(id).href = s.githubUrl; });
       var parts = s.githubUrl.replace(/\/$/, '').split('/');
@@ -90,11 +181,11 @@
     if (h.percentLabel && $('percentLabel')) $('percentLabel').textContent = h.percentLabel;
     if (h.subtitle && $('heroSubtitle')) $('heroSubtitle').textContent = h.subtitle;
     if (h.ctaPrimaryText && $('ctaPrimaryText')) $('ctaPrimaryText').textContent = h.ctaPrimaryText;
-    if (h.ctaPrimaryUrl && $('ctaPrimary')) $('ctaPrimary').href = h.ctaPrimaryUrl;
+    if (h.ctaPrimaryUrl && $('ctaPrimary')) applyLink($('ctaPrimary'), h.ctaPrimaryUrl, true);
     if (h.ctaSecondaryText && $('ctaSecondaryText')) $('ctaSecondaryText').textContent = h.ctaSecondaryText;
-    if (h.ctaSecondaryUrl && $('ctaSecondary')) $('ctaSecondary').href = h.ctaSecondaryUrl;
+    if (h.ctaSecondaryUrl && $('ctaSecondary')) applyLink($('ctaSecondary'), h.ctaSecondaryUrl, true);
     if (h.ctaKbText && $('ctaKbText')) $('ctaKbText').textContent = h.ctaKbText;
-    if (h.ctaKbUrl && $('ctaKb')) $('ctaKb').href = h.ctaKbUrl;
+    if (h.ctaKbUrl && $('ctaKb')) applyLink($('ctaKb'), h.ctaKbUrl, true);
     if (s.footer) {
       if (s.footer.slogan && $('footerSlogan')) $('footerSlogan').textContent = s.footer.slogan;
       if (s.footer.copyright && $('footerCopyright')) $('footerCopyright').textContent = s.footer.copyright;
