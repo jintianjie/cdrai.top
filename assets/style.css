@@ -797,13 +797,6 @@ body.home-paging .hero-scroll-cue { display: inline-flex; }
   100% { box-shadow: 0 28px 80px rgba(0,0,0,.55), 0 0 0 0 rgba(56, 189, 248, 0); }
 }
 
-.intro-replay-chip {
-  display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 20px; cursor: pointer;
-  background: rgba(56, 189, 248, .1); border: 1px dashed rgba(56, 189, 248, .45); color: #7dd3fc;
-  font-size: 12px; font-family: var(--font); transition: all .2s;
-}
-.intro-replay-chip:hover { background: rgba(56, 189, 248, .22); color: #fff; border-style: solid; }
-
 @media (max-width: 1079px) {
   .page-dots { display: none; }
 }

@@ -1012,9 +1012,6 @@
     // 开场期间阻止底层滚轮滚动
     $('introLoader').addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
 
-    var replay = $('btnReplayIntro');
-    if (replay) replay.addEventListener('click', function () { playIntro(); });
-
     window.CDRIntro = { play: playIntro, skip: function () { cleanupIntro(false); }, state: function () { return phase; } };
   }
 
