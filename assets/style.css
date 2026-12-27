@@ -622,3 +622,49 @@ body::before { background: linear-gradient(180deg, #0c1933 0%, #0b162c 38%, #0a1
 .dl-card.featured { box-shadow: none; background: #102448; border-color: rgba(56, 189, 248, .4); }
 
 .footer-brand strong { background: none; -webkit-text-fill-color: #f1f5f9; color: #f1f5f9; }
+
+/* ===== 自适应全屏互交布局（宽屏铺满 + 首屏全屏舞台） ===== */
+.container { width: calc(100% - clamp(40px, 4.5vw, 110px)); max-width: 2160px; margin: 0 auto; }
+.nav-inner { height: 72px; }
+.hero { min-height: calc(100vh - 104px); display: flex; flex-direction: column; justify-content: center; padding: 30px 0 40px; }
+.hero-grid { width: calc(100% - clamp(40px, 4.5vw, 110px)); max-width: 2160px; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.16fr); gap: clamp(30px, 3.2vw, 72px); }
+.hero-copy { max-width: none; }
+.hero-title { font-size: clamp(44px, 4.3vw, 80px); letter-spacing: -0.5px; }
+.hero-subtitle { max-width: 700px; font-size: clamp(15px, 1.05vw, 18px); line-height: 1.85; }
+.percent-banner { max-width: 640px; }
+.demo-window { width: 100%; }
+#heroCanvasSim { width: 100%; aspect-ratio: 600 / 330; height: auto; display: block; }
+.demo-toolbar { padding: 12px 18px; gap: 10px; }
+.tb-btn { padding: 7px 14px; font-size: 13px; }
+.demo-titlebar { padding: 13px 18px; font-size: 13.5px; }
+.section { width: 100%; }
+.plugin-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; }
+.docs-shell { width: 100%; grid-template-columns: 310px 1fr; }
+
+@media (min-width: 1600px) {
+  .hero-title { font-size: clamp(58px, 4.2vw, 84px); }
+  .hero-ctas .btn-lg { padding: 14px 22px; font-size: 15px; }
+}
+@media (max-width: 1200px) {
+  .hero { min-height: 0; }
+  .plugin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1080px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .docs-shell { grid-template-columns: 250px 1fr; }
+}
+@media (max-width: 680px) {
+  .container, .hero-grid { width: calc(100% - 32px); }
+  .hero { min-height: 0; padding: 30px 0 32px; }
+  .hero-title { font-size: 36px; }
+  .plugin-grid { grid-template-columns: 1fr; }
+  .docs-shell { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .announce-inner { font-size: 11px; white-space: nowrap; overflow: hidden; padding-top: 6px; padding-bottom: 6px; }
+  .announce-link { white-space: nowrap; flex-shrink: 0; }
+  .hero-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero-ctas .btn-lg { width: auto; justify-content: center; padding: 12px 10px; font-size: 13px; }
+  .hero-ctas #ctaPrimary { grid-column: 1 / -1; }
+}

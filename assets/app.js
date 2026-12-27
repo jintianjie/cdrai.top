@@ -294,8 +294,20 @@
     var cv = $('heroCanvasSim');
     if (!cv) return;
     var ctx = cv.getContext('2d');
+    function syncSimSize() {
+      var r = cv.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var tw = Math.max(1, Math.round(r.width * dpr)), th = Math.max(1, Math.round(r.height * dpr));
+      if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+    }
+    syncSimSize();
+    if (window.ResizeObserver) { new ResizeObserver(syncSimSize).observe(cv); }
+    window.addEventListener('resize', syncSimSize);
+
     function frame(now) {
-      var W = cv.width, H = cv.height;
+      syncSimSize();
+      ctx.setTransform(cv.width / 600, 0, 0, cv.height / 330, 0, 0);
+      var W = 600, H = 330;
       ctx.fillStyle = '#0d1832'; ctx.fillRect(0, 0, W, H);
       // 页面白纸（数学坐标演示）
       var px = 70, py = 28, pw = W - 140, ph = H - 56;
