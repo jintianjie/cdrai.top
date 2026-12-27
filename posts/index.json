@@ -1,0 +1,19 @@
+[
+  {
+    "kind": "article",
+    "slug": "quick-start-cloud-market",
+    "title": "快速上手：3 分钟装好云端插件市场",
+    "desc": "只需运行一个小巧的安装包，CorelDRAW 里就多了一个能在线一键安装、免重启更新全部插件的「云端插件市场」。",
+    "tags": [
+      "新手入门",
+      "云端插件市场",
+      "快速上手"
+    ],
+    "cover": "",
+    "format": "md",
+    "createdAt": "2026-12-27 09:59",
+    "updatedAt": "2026-12-27 09:59",
+    "url": "posts/quick-start-cloud-market.html",
+    "file": "quick-start-cloud-market.md"
+  }
+]

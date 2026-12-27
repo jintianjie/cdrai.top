@@ -125,7 +125,7 @@
           qbuf.push(lines[i].replace(/^\s*>\s?/, ''));
           i++;
         }
-        html.push('<blockquote class="md-quote">' + render(qbuf.join('\n')) + '</blockquote>');
+        html.push('<blockquote class="md-quote">' + render(qbuf.join('\n')).html + '</blockquote>');
         continue;
       }
 

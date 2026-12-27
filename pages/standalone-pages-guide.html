@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>独立页面使用说明 — cdrai.top</title>
+<meta name="description" content="独立页面适合做单页落地页、专题页或自定义 HTML 页面，拥有独立网址可直接分享。"/>
+<style>
+:root { --bg:#030b1f; --bg2:#071633; --panel:#0b1a36; --line:rgba(56,189,248,.2); --accent:#38bdf8; --primary:#2563eb; --muted:#93a7cc; --text:#eaf2ff; --mono:Consolas,"JetBrains Mono","Courier New",monospace; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:radial-gradient(1100px 520px at 85% -10%, rgba(37,99,235,.22), transparent 60%), radial-gradient(900px 480px at 0% 10%, rgba(56,189,248,.12), transparent 55%), #030b1f; color:var(--text); font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+a { color:var(--accent); text-decoration:none; }
+.topbar { position:sticky; top:0; z-index:50; backdrop-filter:blur(12px); background:rgba(3,11,31,.86); border-bottom:1px solid var(--line); }
+.topbar-in { max-width:1160px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.brand { font-weight:800; font-size:17px; letter-spacing:.3px; color:#fff; display:flex; align-items:center; gap:10px; }
+.brand b { background:linear-gradient(90deg,#60a5fa,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.brand span.sub { font-size:12px; font-weight:500; color:var(--muted); }
+.top-links { display:flex; gap:10px; flex-wrap:wrap; }
+.top-links a { font-size:12.5px; padding:6px 12px; border-radius:8px; border:1px solid rgba(56,189,248,.25); background:rgba(37,99,235,.12); color:#bae6fd; }
+.top-links a:hover { background:rgba(37,99,235,.32); border-color:var(--accent); color:#fff; }
+.wrap { width:100%; max-width:1160px; margin:0 auto; padding:28px 24px 56px; flex:1; }
+.crumb { font-size:12.5px; color:var(--muted); margin-bottom:16px; }
+.crumb a:hover { color:var(--accent); }
+.badge { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:5px; margin-right:8px; letter-spacing:.5px; }
+.badge.article { background:rgba(37,99,235,.25); color:#93c5fd; border:1px solid rgba(96,165,250,.35); }
+.badge.page { background:rgba(168,85,247,.2); color:#d8b4fe; border:1px solid rgba(192,132,252,.35); }
+h1.title { font-size:32px; line-height:1.35; margin:10px 0 12px; color:#f8fbff; font-weight:900; }
+.desc { color:#a5b8d8; font-size:15px; line-height:1.75; margin-bottom:14px; max-width:860px; }
+.meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:12.5px; color:var(--muted); margin-bottom:18px; }
+.tags { display:flex; flex-wrap:wrap; gap:6px; }
+.tag { font-size:11px; color:#7dd3fc; background:rgba(56,189,248,.1); border:1px solid rgba(56,189,248,.22); padding:2px 8px; border-radius:20px; }
+.hero-card { background:linear-gradient(135deg, rgba(16,36,71,.85), rgba(11,26,54,.7)); border:1px solid var(--line); border-radius:16px; padding:26px 30px 20px; margin-bottom:24px; box-shadow:0 18px 50px rgba(0,0,0,.25); }
+.cover-img { max-width:100%; border-radius:12px; margin:8px 0 16px; border:1px solid var(--line); }
+.layout { display:flex; gap:28px; align-items:flex-start; }
+.content-card { flex:1; min-width:0; background:rgba(11,26,54,.75); border:1px solid var(--line); border-radius:16px; padding:30px 36px; }
+.toc-box { width:220px; flex-shrink:0; position:sticky; top:78px; background:rgba(11,26,54,.65); border:1px solid rgba(56,189,248,.14); border-radius:12px; padding:14px 14px; font-size:12px; max-height:calc(100vh - 110px); overflow-y:auto; }
+.toc-box .toc-title { font-weight:700; color:var(--muted); margin-bottom:9px; font-size:11.5px; letter-spacing:1px; }
+.toc-box a { display:block; color:#93a7cc; padding:3px 0; line-height:1.45; font-size:12px; text-decoration:none; }
+.toc-box a:hover { color:var(--accent); }
+.toc-box a.lv3 { padding-left:12px; font-size:11px; }
+.pager { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:22px; }
+.pager a { display:block; padding:14px 18px; border-radius:12px; background:rgba(11,26,54,.8); border:1px solid var(--line); color:#dbeafe; font-size:13.5px; }
+.pager a:hover { border-color:var(--accent); background:rgba(37,99,235,.18); }
+.pager small { display:block; color:var(--muted); font-size:11.5px; margin-bottom:4px; }
+.pager .next { text-align:right; }
+.pager .sp { visibility:hidden; }
+.footer { border-top:1px solid var(--line); padding:20px 24px; text-align:center; font-size:12px; color:#64748b; background:rgba(3,11,31,.8); }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px; }
+.tabs button { cursor:pointer; font-size:13px; padding:8px 16px; border-radius:9px; border:1px solid rgba(56,189,248,.25); background:rgba(11,26,54,.85); color:#c6d5f2; }
+.tabs button.active { background:linear-gradient(135deg,#1d4ed8,#0ea5e9); color:#fff; border-color:transparent; font-weight:700; }
+.search-in { width:100%; max-width:340px; background:#061024; border:1px solid rgba(56,189,248,.25); color:#fff; border-radius:9px; padding:9px 13px; font-size:13px; outline:none; margin-bottom:20px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:18px; }
+.card { background:rgba(11,26,54,.85); border:1px solid var(--line); border-radius:14px; padding:20px 22px; display:flex; flex-direction:column; transition:all .18s; }
+.card:hover { border-color:rgba(56,189,248,.55); transform:translateY(-2px); box-shadow:0 12px 30px rgba(2,10,28,.4); }
+.card h3 { margin:10px 0 8px; font-size:17px; line-height:1.45; color:#f1f5f9; }
+.card h3 a { color:inherit; }
+.card h3 a:hover { color:var(--accent); }
+.card p { margin:0 0 12px; font-size:13px; color:#9fb2d3; line-height:1.7; flex:1; }
+.card-ft { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#64748b; }
+.empty { text-align:center; color:var(--muted); padding:50px 20px; border:1px dashed rgba(56,189,248,.25); border-radius:14px; }
+@media (max-width:960px) { .toc-box { display:none; } .content-card { padding:22px 20px; } h1.title { font-size:25px; } .pager { grid-template-columns:1fr; } .pager .next { text-align:left; } }
+
+.md-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 4px; background: rgba(56,189,248,.2); color: var(--accent); border: 1px solid rgba(56,189,248,.4); }
+.md-file-badge { font-size: 10px; font-weight: 700; background: rgba(37, 99, 235, .4); color: #bae6fd; padding: 2px 6px; border-radius: 4px; }
+.docs-toc { width: 200px; flex-shrink: 0; border-left: 1px solid rgba(56,189,248,.12); padding-left: 14px; font-size: 12px; position: sticky; top: 0; align-self: flex-start; max-height: 650px; overflow-y: auto; }
+.docs-toc.hide { display: none; }
+.docs-toc .toc-title { font-weight: 700; color: var(--muted); margin-bottom: 9px; font-size: 11.5px; letter-spacing: 1px; }
+.docs-toc a { display: block; color: #93a7cc; padding: 3px 0; line-height: 1.45; font-size: 11.8px; }
+.docs-toc a:hover { color: var(--accent); }
+.docs-toc a.lv3 { padding-left: 12px; font-size: 11px; }
+.md-body { color: #d5e1f7; font-size: 14.5px; line-height: 1.85; word-wrap: break-word; }
+.md-body .md-h { color: #f8fbff; font-weight: 800; line-height: 1.4; margin: 1.5em 0 .65em; scroll-margin-top: 20px; }
+.md-body .md-h:first-child { margin-top: 0; }
+.md-body .md-h1 { font-size: 26px; padding-bottom: 12px; border-bottom: 1px solid rgba(56, 189, 248, .2); }
+.md-body .md-h2 { font-size: 20px; margin-top: 1.8em; padding-left: 10px; border-left: 3px solid var(--accent); }
+.md-body .md-h3 { font-size: 16.5px; color: #bae6fd; }
+.md-anchor { opacity: 0; margin-left: 8px; font-weight: 400; font-size: .85em; }
+.md-h:hover .md-anchor { opacity: 1; }
+.md-body .md-p { margin: 0 0 13px; }
+.md-body .md-list { margin: 0 0 14px 24px; }
+.md-body .md-list li { margin-bottom: 5px; }
+.md-body .md-task { list-style: none; margin-left: -20px; }
+.md-body a { color: #38bdf8; text-decoration: underline; text-underline-offset: 3px; }
+.md-body strong { color: #fff; }
+.md-body code.md-inline-code, .md-body li code, .md-body p code { background: rgba(56, 189, 248, .13); color: #7dd3fc; padding: 2px 6px; border-radius: 4px; font-size: .88em; }
+.md-quote { margin: 14px 0; padding: 12px 16px; background: rgba(37, 99, 235, .12); border-left: 4px solid var(--primary); border-radius: 0 8px 8px 0; color: #c7d7f5; }
+.md-quote p:last-child { margin-bottom: 0; }
+.md-hr { border: 0; border-top: 1px solid rgba(56, 189, 248, .2); margin: 24px 0; }
+.md-img { max-width: 100%; border-radius: 8px; }
+.md-table-wrap { overflow-x: auto; margin: 14px 0 20px; border: 1px solid rgba(56, 189, 248, .2); border-radius: 9px; }
+.md-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.md-table th { background: rgba(37, 99, 235, .22); color: #eaf2ff; font-weight: 700; padding: 10px 12px; border-bottom: 1px solid rgba(56,189,248,.25); white-space: nowrap; }
+.md-table td { padding: 9px 12px; border-bottom: 1px solid rgba(56,189,248,.1); color: #cbd5e1; }
+.md-table tr:hover td { background: rgba(37, 99, 235, .08); }
+.md-code-wrap { margin: 14px 0 20px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(56, 189, 248, .2); background: #040b1e; }
+.md-code-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: #0a1736; font-family: var(--mono); font-size: 11.5px; color: #7dd3fc; }
+.md-copy-btn { background: rgba(56, 189, 248, .12); border: 1px solid rgba(56, 189, 248, .25); color: #bae6fd; font-size: 11px; padding: 2px 9px; border-radius: 5px; }
+.md-copy-btn.copied { background: rgba(34, 197, 94, .2); color: #86efac; border-color: #22c55e; }
+.md-pre { padding: 14px; overflow-x: auto; margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: #dbe7ff; }
+.tok-k { color: #60a5fa; font-weight: 600; } .tok-s { color: #86efac; } .tok-c { color: #64748b; font-style: italic; } .tok-n { color: #fbbf24; } .tok-a { color: #38bdf8; }
+.docs-toc { display: none; }
+.md-body .md-anchor { opacity:.35; }
+.md-body li code, .md-body p code { font-family:var(--mono); }
+.md-body pre code { background:none; padding:0; color:inherit; }
+.md-body img { max-width:100%; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in"><a class="brand" href="../index.html"><b>cdrai.top</b><span class="sub">阿杰 AI 插件生态</span></a><div class="top-links"><a href="../index.html">🏠 返回官网首页</a><a href="../posts/index.html">📚 文章与页面列表</a><a href="../index.html#docs">📄 Markdown 文档中心</a><a href="../index.html#download">⬇ 下载插件</a></div></div></div>
+<div class="wrap">
+<div class="crumb"><a href="../index.html">首页</a> / <a href="../posts/index.html">文章与页面</a> / <span>独立页面使用说明</span></div>
+<div class="hero-card"><span class="badge page">独立页面</span><h1 class="title">独立页面使用说明</h1><div class="desc">独立页面适合做单页落地页、专题页或自定义 HTML 页面，拥有独立网址可直接分享。</div><div class="meta"><span>🕒 更新：2026-12-27 09:59</span><span>· 约 1 分钟读完</span><div class="tags"><span class="tag">#独立页面</span><span class="tag">#使用说明</span></div></div></div>
+
+<div class="layout"><div class="content-card"><article class="md-body" id="articleBody"></article></div><aside class="toc-box" id="tocBox"></aside></div>
+
+</div>
+<div class="footer">© 2026 cdrai.top · 自己的插件自己写 · 阿杰 JSON 插件开源社区</div>
+<script>window.__PAGE__={"format": "md", "raw": "这个页面是通过官网管理器的 **「新建独立页面」** 功能创建的。\n\n## 文章与独立页面的区别\n\n- **独立地址**：`pages/standalone-pages-guide.html`，可以直接发链接给别人打开。\n- **用途灵活**：适合放活动页、插件专题页、下载说明页，不会混入博客文章流。\n- **支持纯 HTML**：把编辑器「正文格式」切换为 **「纯 HTML」**，即可直接写自定义 HTML/CSS 片段，打造任意样式页面。\n\n👉 返回官网首页：[点击回到 cdrai.top](../index.html)\n"};</script>
+<script>
+/* cdrai.top 零依赖 Markdown 渲染引擎（支持表格/代码高亮/任务列表/目录/安全转义） */
+(function (global) {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    if (/^(https?:\/\/|mailto:|#|\/|\.\/|\.\.\/)/i.test(u)) return esc(u);
+    if (!/^\s*(javascript|vbscript|data:text)/i.test(u) && !/^[a-z]+:/i.test(u)) return esc(u);
+    return '#';
+  }
+
+  function highlightCode(code, lang) {
+    lang = (lang || '').toLowerCase();
+    var raw = esc(code);
+    var keywords = 'using|namespace|public|private|protected|internal|class|struct|interface|void|string|int|double|float|bool|var|new|return|if|else|for|foreach|in|while|try|catch|finally|throw|dynamic|static|readonly|const|override|virtual|this|null|true|false|import|from|def|print|lambda|async|await|get|set';
+    if (/^(xml|xaml|html)$/.test(lang)) {
+      return raw
+        .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-c">$1</span>')
+        .replace(/(&lt;\/?)([\w:.-]+)/g, '$1<span class="tok-k">$2</span>')
+        .replace(/([\w:.-]+)=(&quot;.*?&quot;)/g, '<span class="tok-a">$1</span>=<span class="tok-s">$2</span>');
+    }
+    if (/^(json)$/.test(lang)) {
+      return raw
+        .replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="tok-a">$1</span>$2')
+        .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="tok-s">$1</span>')
+        .replace(/\b(true|false|null)\b/g, '<span class="tok-k">$1</span>')
+        .replace(/:\s*(-?\d+(?:\.\d+)?)/g, ': <span class="tok-n">$1</span>');
+    }
+    var re = new RegExp('(\\/\\/[^\\n]*|#[^\\n]*)|(&quot;(?:\\\\.|[^&])*?&quot;|\\"(?:\\\\.|[^\\"\\\\])*\\")|\\b(' + keywords + ')\\b|\\b(\\d+(?:\\.\\d+)?)\\b', 'g');
+    return raw.replace(re, function (m, cm, str, kw, num) {
+      if (cm) return '<span class="tok-c">' + cm + '</span>';
+      if (str) return '<span class="tok-s">' + str + '</span>';
+      if (kw) return '<span class="tok-k">' + kw + '</span>';
+      if (num) return '<span class="tok-n">' + num + '</span>';
+      return m;
+    });
+  }
+
+  function inline(text) {
+    var codes = [];
+    // 先保护行内代码
+    var s = String(text).replace(/`([^`]+)`/g, function (_, c) {
+      codes.push('<code class="md-inline-code">' + esc(c) + '</code>');
+      return '\u0000C' + (codes.length - 1) + '\u0000';
+    });
+    s = esc(s);
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, function (_, alt, url) {
+      return '<img class="md-img" alt="' + alt + '" src="' + safeUrl(url) + '" loading="lazy" />';
+    });
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, t, url) {
+      var u = url.replace(/&amp;/g, '&');
+      return '<a href="' + safeUrl(u) + '" target="_blank" rel="noopener">' + t + '</a>';
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    s = s.replace(/\u0000C(\d+)\u0000/g, function (_, i) { return codes[+i]; });
+    return s;
+  }
+
+  function slugify(s, idx) {
+    var t = s.replace(/<[^>]+>/g, '').trim().replace(/\s+/g, '-').replace(/[^\w\u4e00-\u9fa5-]/g, '');
+    return 'h-' + (t || ('sec-' + idx));
+  }
+
+  function render(md) {
+    if (!md) return '<p class="md-empty">（文档内容为空）</p>';
+    md = String(md).replace(/\r\n?/g, '\n');
+    // 去掉 YAML front matter
+    md = md.replace(/^---\n[\s\S]*?\n---\n/, '');
+    var lines = md.split('\n');
+    var html = [];
+    var headings = [];
+    var i = 0, hIdx = 0;
+
+    while (i < lines.length) {
+      var line = lines[i];
+
+      // 代码块
+      var fence = line.match(/^\s*```([\w+-]*)\s*$/);
+      if (fence) {
+        var lang = fence[1] || 'text';
+        var buf = [];
+        i++;
+        while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+          buf.push(lines[i]);
+          i++;
+        }
+        i++;
+        var codeStr = buf.join('\n');
+        html.push('<div class="md-code-wrap"><div class="md-code-head"><span>' + esc(lang) + '</span><button type="button" class="md-copy-btn" data-code="' + esc(codeStr).replace(/"/g, '&quot;') + '">复制代码</button></div><pre class="md-pre"><code>' + highlightCode(codeStr, lang) + '</code></pre></div>');
+        continue;
+      }
+
+      // 空行
+      if (!line.trim()) { i++; continue; }
+
+      // 分割线
+      if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { html.push('<hr class="md-hr" />'); i++; continue; }
+
+      // 标题
+      var hm = line.match(/^(#{1,6})\s+(.+)$/);
+      if (hm) {
+        var level = hm[1].length;
+        var content = inline(hm[2].replace(/\s*#+\s*$/, ''));
+        var id = slugify(content, ++hIdx);
+        if (level <= 3) headings.push({ level: level, text: hm[2].trim(), id: id });
+        html.push('<h' + level + ' id="' + id + '" class="md-h md-h' + level + '">' + content + '<a class="md-anchor" href="#' + id + '" aria-label="锚点">#</a></h' + level + '>');
+        i++;
+        continue;
+      }
+
+      // 引用块
+      if (/^\s*>\s?/.test(line)) {
+        var qbuf = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+          qbuf.push(lines[i].replace(/^\s*>\s?/, ''));
+          i++;
+        }
+        html.push('<blockquote class="md-quote">' + render(qbuf.join('\n')).html + '</blockquote>');
+        continue;
+      }
+
+      // 表格
+      if (line.indexOf('|') !== -1 && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1]) && lines[i + 1].indexOf('-') !== -1) {
+        var parseRow = function (r) {
+          return r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|');
+        };
+        var headers = parseRow(lines[i]);
+        var aligns = parseRow(lines[i + 1]).map(function (c) {
+          c = c.trim();
+          if (c.indexOf(':') === 0 && c.slice(-1) === ':') return 'center';
+          if (c.slice(-1) === ':') return 'right';
+          return 'left';
+        });
+        i += 2;
+        var rows = [];
+        while (i < lines.length && lines[i].indexOf('|') !== -1 && lines[i].trim()) {
+          rows.push(parseRow(lines[i]));
+          i++;
+        }
+        var thtml = '<div class="md-table-wrap"><table class="md-table"><thead><tr>';
+        headers.forEach(function (h, idx) {
+          thtml += '<th style="text-align:' + (aligns[idx] || 'left') + '">' + inline(h.trim()) + '</th>';
+        });
+        thtml += '</tr></thead><tbody>';
+        rows.forEach(function (r) {
+          thtml += '<tr>';
+          headers.forEach(function (_, idx) {
+            thtml += '<td style="text-align:' + (aligns[idx] || 'left') + '">' + inline((r[idx] || '').trim()) + '</td>';
+          });
+          thtml += '</tr>';
+        });
+        thtml += '</tbody></table></div>';
+        html.push(thtml);
+        continue;
+      }
+
+      // 无序 / 有序 / 任务列表
+      var ulm = line.match(/^(\s*)[-*+]\s+(.+)$/);
+      var olm = line.match(/^(\s*)\d+\.\s+(.+)$/);
+      if (ulm || olm) {
+        var ordered = !!olm;
+        var baseIndent = (ulm || olm)[1].length;
+        var items = [];
+        while (i < lines.length) {
+          var m = ordered ? lines[i].match(/^(\s*)\d+\.\s+(.+)$/) : lines[i].match(/^(\s*)[-*+]\s+(.+)$/);
+          if (m && m[1].length >= baseIndent) {
+            var body = m[2];
+            var task = body.match(/^\[([ xX])\]\s+(.*)$/);
+            if (task) {
+              items.push('<li class="md-task"><label><input type="checkbox" disabled ' + (task[1].toLowerCase() === 'x' ? 'checked' : '') + ' /> <span>' + inline(task[2]) + '</span></label></li>');
+            } else {
+              items.push('<li>' + inline(body) + '</li>');
+            }
+            i++;
+          } else if (lines[i].trim() === '') {
+            i++; break;
+          } else {
+            // 续行并入上一项
+            if (items.length) items[items.length - 1] = items[items.length - 1].replace(/<\/li>$/, ' ' + inline(lines[i].trim()) + '</li>');
+            i++;
+          }
+        }
+        html.push(ordered ? '<ol class="md-list md-ol">' + items.join('') + '</ol>' : '<ul class="md-list md-ul">' + items.join('') + '</ul>');
+        continue;
+      }
+
+      // 普通段落
+      var pbuf = [];
+      while (i < lines.length && lines[i].trim() &&
+             !/^(#{1,6}\s|```|\s*>|\s*[-*+]\s|\s*\d+\.\s|\s*(-{3,}|\*{3,}|_{3,})\s*$)/.test(lines[i]) &&
+             !(lines[i].indexOf('|') !== -1 && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|/.test(lines[i + 1]))) {
+        pbuf.push(lines[i].trim());
+        i++;
+      }
+      if (pbuf.length) html.push('<p class="md-p">' + inline(pbuf.join(' ')) + '</p>');
+    }
+
+    return { html: html.join('\n'), headings: headings };
+  }
+
+  function bindCodeCopy(container) {
+    if (!container) return;
+    container.querySelectorAll('.md-copy-btn').forEach(function (btn) {
+      if (btn.__bound) return;
+      btn.__bound = true;
+      btn.addEventListener('click', function () {
+        var code = btn.getAttribute('data-code') || '';
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(code).then(function () { done(btn); }, function () { fallbackCopy(code); done(btn); });
+        } else { fallbackCopy(code); done(btn); }
+      });
+    });
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function done(btn) {
+    var old = btn.textContent;
+    btn.textContent = '已复制 ✓';
+    btn.classList.add('copied');
+    setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+  }
+
+  global.MD = { render: render, esc: esc, highlightCode: highlightCode, inline: inline, bindCodeCopy: bindCodeCopy, copyText: function (t) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(t).then(resolve, function () { fallbackCopy(t); resolve(); });
+      } else { fallbackCopy(t); resolve(); }
+    });
+  }};
+})(window);
+
+</script>
+<script>(function(){var el=document.getElementById("articleBody");var d=window.__PAGE__;if(d.format==="html"){el.innerHTML=d.raw;return;}var res=MD.render(d.raw);el.innerHTML=res.html;MD.bindCodeCopy(el);var hs=res.headings||[];var toc=document.getElementById("tocBox");var html="<div class=\"toc-title\">本页目录</div>";var cnt=0;hs.forEach(function(h){if(h.level<=3){cnt++;html+="<a class=\"lv"+h.level+"\" data-hid=\""+h.id+"\" href=\"#"+h.id+"\">"+MD.esc(h.text)+"</a>";}});if(cnt>1){toc.innerHTML=html;toc.querySelectorAll("a").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.getAttribute("data-hid"));if(t){t.scrollIntoView({behavior:"smooth",block:"start"});}};});}else{toc.style.display="none";}})();</script>
+</body>
+</html>

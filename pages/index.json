@@ -1,0 +1,18 @@
+[
+  {
+    "kind": "page",
+    "slug": "standalone-pages-guide",
+    "title": "独立页面使用说明",
+    "desc": "独立页面适合做单页落地页、专题页或自定义 HTML 页面，拥有独立网址可直接分享。",
+    "tags": [
+      "独立页面",
+      "使用说明"
+    ],
+    "cover": "",
+    "format": "md",
+    "createdAt": "2026-12-27 09:59",
+    "updatedAt": "2026-12-27 09:59",
+    "url": "pages/standalone-pages-guide.html",
+    "file": "standalone-pages-guide.md"
+  }
+]

@@ -29,6 +29,10 @@
       "href": "#docs"
     },
     {
+      "label": "文章与页面",
+      "href": "posts/index.html"
+    },
+    {
       "label": "下载与开源",
       "href": "#download"
     }
