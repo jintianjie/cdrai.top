@@ -4,8 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>文章与页面 — cdrai.top</title>
-<style>
-:root { --bg:#0b162c; --bg2:#10203f; --panel:#0f1e3c; --line:rgba(56,189,248,.18); --accent:#38bdf8; --primary:#2563eb; --muted:#93a7cc; --text:#eaf2ff; --mono:Consolas,"JetBrains Mono","Courier New",monospace; }
+<style>:root { --bg:#0b162c; --bg2:#10203f; --panel:#0f1e3c; --line:rgba(56,189,248,.18); --accent:#38bdf8; --primary:#2563eb; --muted:#93a7cc; --text:#eaf2ff; --mono:Consolas,"JetBrains Mono","Courier New",monospace; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin:0; background:linear-gradient(180deg,#0c1933 0%,#0b162c 40%,#0a1426 100%); color:var(--text); font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif; min-height:100vh; display:flex; flex-direction:column; }
@@ -111,11 +110,10 @@ figcaption { text-align:center; color:#8ea4c9; font-size:12.5px; margin:6px auto
 .card p { margin:0 0 14px; font-size:13.5px; color:#9fb2d3; line-height:1.8; flex:1; }
 .card-ft { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#64748b; gap:8px; flex-wrap:wrap; }
 .empty { text-align:center; color:var(--muted); padding:50px 20px; border:1px dashed rgba(56,189,248,.25); border-radius:14px; }
-@media (max-width:960px) { .toc-box { display:none; } .content-card { padding:24px 20px; } h1.title { font-size:26px; } .hero-card { padding:22px 22px 18px; } .pager { grid-template-columns:1fr; } .pager .next { text-align:left; } }
-</style>
+@media (max-width:960px) { .toc-box { display:none; } .content-card { padding:24px 20px; } h1.title { font-size:26px; } .hero-card { padding:22px 22px 18px; } .pager { grid-template-columns:1fr; } .pager .next { text-align:left; } }</style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-in"><a class="brand" href="../index.html"><b>cdrai.top</b><span class="sub">阿杰 AI 插件生态</span></a><div class="top-links"><a href="../index.html">🏠 返回官网首页</a><a href="../posts/index.html">📚 文章与页面列表</a><a href="../index.html#docs">📄 Markdown 文档中心</a><a href="../index.html#download">⬇ 下载插件</a></div></div></div>
+<div class="topbar"><div class="topbar-in"><a class="brand" href="../index.html"><b>cdrai.top</b><span class="sub">阿杰 AI 插件生态</span></a><div class="top-links"><a href="../index.html">🏠 返回官网首页</a><a href="../posts/index.html">📚 文章与页面列表</a><a href="../docs/index.html">📄 Markdown 文档中心</a><a href="../index.html#download">⬇ 下载插件</a></div></div></div>
 <div class="wrap"><div class="crumb"><a href="../index.html">首页</a> / <span>文章与页面</span></div>
 <div class="hero-card"><h1 class="title" style="margin-top:0">📚 文章与独立页面</h1><div class="desc" style="margin-bottom:0">这里收录站长在「CDRAI官网管理器」中撰写的全部文章与自定义独立页面。</div></div>
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><div class="tabs" style="margin:0"><button data-k="all">全部</button><button data-k="article">✍️ 文章</button><button data-k="page">📄 独立页面</button></div><input id="kw" class="search-in" style="margin:0" placeholder="搜索标题、摘要或标签..."/></div>
@@ -123,7 +121,7 @@ figcaption { text-align:center; color:#8ea4c9; font-size:12.5px; margin:6px auto
 <div class="grid" id="grid"></div>
 </div>
 <div class="footer">© 2026 cdrai.top · 自己的插件自己写 · 阿杰 JSON 插件开源社区</div>
-<script>window.__HUB_ITEMS__=[{"kind": "article", "title": "快速上手：3 分钟装好云端插件市场", "desc": "只需运行一个小巧的安装包，CorelDRAW 里就多了一个能在线一键安装、免重启更新全部插件的「云端插件市场」。", "tags": ["新手入门", "云端插件市场", "快速上手"], "updatedAt": "2026-12-27 10:26", "url": "quick-start-cloud-market.html"}, {"kind": "page", "title": "独立页面使用说明", "desc": "独立页面适合做单页落地页、专题页或自定义 HTML 页面，拥有独立网址可直接分享。", "tags": ["独立页面", "使用说明"], "updatedAt": "2026-12-27 09:59", "url": "../pages/standalone-pages-guide.html"}];window.__DEFAULT_TAB__="page";</script>
+<script>window.__HUB_ITEMS__=[{"kind": "article", "title": "快速上手：3 分钟装好云端插件市场", "desc": "只需运行一个小巧的安装包，CorelDRAW 里就多了一个能在线一键安装、免重启更新全部插件的「云端插件市场」。", "tags": ["新手入门", "云端插件市场", "快速上手"], "updatedAt": "2026-12-27 10:26", "url": "../posts/quick-start-cloud-market.html"}, {"kind": "page", "title": "独立页面使用说明", "desc": "独立页面适合做单页落地页、专题页或自定义 HTML 页面，拥有独立网址可直接分享。", "tags": ["独立页面", "使用说明"], "updatedAt": "2026-12-27 09:59", "url": "../pages/standalone-pages-guide.html"}];window.__DEFAULT_TAB__="page";</script>
 <script>
 (function(){
   var DATA = window.__HUB_ITEMS__ || [];
@@ -141,7 +139,7 @@ figcaption { text-align:center; color:#8ea4c9; font-size:12.5px; margin:6px auto
     box.innerHTML = list.map(function(it){
       var isPage = it.kind === 'page';
       var tags = (it.tags||[]).map(function(t){ return '<span class="tag">#'+esc(t)+'</span>'; }).join(' ');
-      return '<div class="card' + (isPage?' page-card':'') + '">' + '<div><span class="badge '+(isPage?'page':'article')+'">'+esc(isPage?'独立页面':'文章')+'</span><span style="font-size:11.5px;color:#64748b">'+esc(it.updatedAt||'')+'</span></div>'+
+      return '<div class="card' + (isPage ? ' page-card' : '') + '">' + '<div><span class="badge '+(isPage?'page':'article')+'">'+esc(isPage?'独立页面':'文章')+'</span><span style="font-size:11.5px;color:#64748b">'+esc(it.updatedAt||'')+'</span></div>'+
         '<h3><a href="'+esc(it.url)+'">'+esc(it.title)+'</a></h3><p>'+esc(it.desc||'')+'</p>'+
         '<div class="card-ft"><div>'+tags+'</div><a href="'+esc(it.url)+'" style="font-weight:600">阅读全文 →</a></div></div>';
     }).join('');

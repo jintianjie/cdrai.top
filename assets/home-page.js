@@ -17,6 +17,18 @@
     activeMain: 0
   };
   var introActive = false;
+  var pendingHashKey = '';
+
+  function jumpToHashKey() {
+    if (!pendingHashKey) return;
+    if (introActive) return; // 开场动画期间不抢滚动，等结束再定位
+    if (!paging.enabled) { pendingHashKey = ''; return; }
+    computeStops();
+    var key = pendingHashKey;
+    var m = paging.mains.filter(function (x) { return x.key === key; })[0];
+    if (!m) { pendingHashKey = ''; return; }
+    goToStop(m.stopIdx, 900);
+  }
 
   function navHeight() {
     var nav = $('siteNav');
@@ -35,12 +47,21 @@
     var availH = Math.max(420, window.innerHeight - navH);
     var mx = maxScrollY();
 
+    // 用 offsetTop 链计算文档位置，避免 reveal 入场动画的 transform 导致 getBoundingClientRect 偏移
+    function docTop(el) {
+      var y = 0, n = el;
+      while (n && n !== document.body && n !== document.documentElement) {
+        y += n.offsetTop || 0;
+        n = n.offsetParent;
+      }
+      return y;
+    }
+
     function posOf(id, fallbackId) {
       var el = $(id) || (fallbackId && $(fallbackId));
       if (!el) return 0;
-      var y = el.getBoundingClientRect().top + window.scrollY - navH;
-      if (id === 'hero') y = 0;
-      return Math.round(clamp(y, 0, mx));
+      if (id === 'hero') return 0;
+      return Math.round(clamp(docTop(el) - navH, 0, mx));
     }
 
     var defs = [
@@ -58,10 +79,9 @@
     defs.forEach(function (d) {
       var el = $(d.key);
       if (!el || d.key === 'quickHub') return;
-      var r = el.getBoundingClientRect();
-      var h = r.height;
+      var h = el.offsetHeight || el.getBoundingClientRect().height;
       if (h > availH + 60) {
-        var bPos = Math.round(clamp(r.bottom + window.scrollY - window.innerHeight, 0, mx));
+        var bPos = Math.round(clamp(docTop(el) + h - window.innerHeight, 0, mx));
         if (bPos > d.pos + 60) raw.push(bPos);
       }
     });
@@ -156,7 +176,8 @@
 
   function syncPagingMode() {
     if (!$('hero') || !$('heroGridAnchor') && !document.querySelector('.hero-grid')) return;
-    var want = window.innerWidth >= 1080 && window.innerHeight >= 600 && window.matchMedia('(pointer: fine)').matches;
+    var noPaging = /[?&]nopaging=1(?:&|$)/.test(location.search);
+    var want = !noPaging && window.innerWidth >= 1080 && window.innerHeight >= 600 && window.matchMedia('(pointer: fine)').matches;
     paging.enabled = want;
     document.body.classList.toggle('home-paging', want);
     requestAnimationFrame(computeStops);
@@ -194,6 +215,7 @@
       if (sc && ((e.deltaY > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 3) || (e.deltaY < 0 && sc.scrollTop > 3))) return;
       if (Math.abs(e.deltaY) < 6) return;
 
+      pendingHashKey = '';
       e.preventDefault();
       if (performance.now() < paging.lockUntil) return;
       goStep(e.deltaY > 0 ? 1 : -1);
@@ -206,14 +228,18 @@
       if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
 
       if (e.key === 'PageDown' || e.key === 'ArrowDown' || (e.key === ' ' && document.activeElement === document.body)) {
+        pendingHashKey = '';
         e.preventDefault();
         if (performance.now() >= paging.lockUntil) goStep(1);
       } else if (e.key === 'PageUp' || e.key === 'ArrowUp') {
+        pendingHashKey = '';
         e.preventDefault();
         if (performance.now() >= paging.lockUntil) goStep(-1);
       } else if (e.key === 'Home') {
+        pendingHashKey = '';
         e.preventDefault(); scrollToY(0, true);
       } else if (e.key === 'End') {
+        pendingHashKey = '';
         e.preventDefault(); scrollToY(maxScrollY(), true);
       }
     });
@@ -231,11 +257,43 @@
       rzTimer = setTimeout(syncPagingMode, 180);
     });
 
+    // 拦截顶部导航 / 公告条 / 页脚里的 #lab #workshop #download #hero 锚点，让它们精确落在整页翻屏的停靠点
+    document.addEventListener('click', function (e) {
+      if (!paging.enabled || introActive || isModalOpen()) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.length < 2) return;
+      var key = href.slice(1).split('?')[0];
+      if (!paging.mains.length) computeStops();
+      var main = paging.mains.filter(function (x) { return x.key === key; })[0];
+      if (!main) return;
+      pendingHashKey = '';
+      e.preventDefault();
+      goToStop(main.stopIdx, 900);
+      try { history.replaceState(null, '', '#' + key); } catch (err) {}
+    }, false);
+
     syncPagingMode();
     computeStops();
     // 异步内容加载完毕后重新校准停靠位置
     setTimeout(computeStops, 1200);
     setTimeout(computeStops, 3000);
+
+    // 支持首页带 #lab / #workshop / #download 直接定位到对应整屏（多次校准，避免图片/字体加载后位置漂移）
+    if (location.hash && location.hash.length > 1) {
+      pendingHashKey = location.hash.slice(1).split('?')[0];
+      setTimeout(jumpToHashKey, 260);
+      setTimeout(jumpToHashKey, 1400);
+      setTimeout(jumpToHashKey, 2400);
+    }
+    // 同一页面内地址栏 / 外部脚本修改 hash 时，同样落到对应停靠点
+    window.addEventListener('hashchange', function () {
+      var h = location.hash.slice(1).split('?')[0];
+      if (!h) return;
+      pendingHashKey = h;
+      jumpToHashKey();
+    });
   }
 
   function renderDots() {
@@ -256,6 +314,7 @@
       b.setAttribute('aria-label', '跳转到：' + d.label);
       b.innerHTML = '<span class="pd-tip">' + d.label + '</span>';
       b.addEventListener('click', function () {
+        pendingHashKey = '';
         if (!paging.mains[i]) computeStops();
         if (paging.mains[i]) goToStop(paging.mains[i].stopIdx);
       });
@@ -867,6 +926,7 @@
       }
     }
     setTimeout(computeStops, 150);
+    if (pendingHashKey) setTimeout(jumpToHashKey, 180);
   }
 
   function playIntro(opts) {

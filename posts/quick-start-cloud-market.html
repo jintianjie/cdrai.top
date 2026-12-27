@@ -49,7 +49,6 @@
 .md-body pre code { background:none; padding:0; color:inherit; }
 .md-body img { max-width:100%; }
 
-
 :root { --bg:#0b162c; --bg2:#10203f; --panel:#0f1e3c; --line:rgba(56,189,248,.18); --accent:#38bdf8; --primary:#2563eb; --muted:#93a7cc; --text:#eaf2ff; --mono:Consolas,"JetBrains Mono","Courier New",monospace; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -156,19 +155,18 @@ figcaption { text-align:center; color:#8ea4c9; font-size:12.5px; margin:6px auto
 .card p { margin:0 0 14px; font-size:13.5px; color:#9fb2d3; line-height:1.8; flex:1; }
 .card-ft { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#64748b; gap:8px; flex-wrap:wrap; }
 .empty { text-align:center; color:var(--muted); padding:50px 20px; border:1px dashed rgba(56,189,248,.25); border-radius:14px; }
-@media (max-width:960px) { .toc-box { display:none; } .content-card { padding:24px 20px; } h1.title { font-size:26px; } .hero-card { padding:22px 22px 18px; } .pager { grid-template-columns:1fr; } .pager .next { text-align:left; } }
-</style>
+@media (max-width:960px) { .toc-box { display:none; } .content-card { padding:24px 20px; } h1.title { font-size:26px; } .hero-card { padding:22px 22px 18px; } .pager { grid-template-columns:1fr; } .pager .next { text-align:left; } }</style>
 </head>
 <body>
 <div class="read-bar" id="readBar"></div>
-<div class="topbar"><div class="topbar-in"><a class="brand" href="../index.html"><b>cdrai.top</b><span class="sub">阿杰 AI 插件生态</span></a><div class="top-links"><a href="../index.html">🏠 返回官网首页</a><a href="../posts/index.html">📚 文章与页面列表</a><a href="../index.html#docs">📄 Markdown 文档中心</a><a href="../index.html#download">⬇ 下载插件</a></div></div></div>
+<div class="topbar"><div class="topbar-in"><a class="brand" href="../index.html"><b>cdrai.top</b><span class="sub">阿杰 AI 插件生态</span></a><div class="top-links"><a href="../index.html">🏠 返回官网首页</a><a href="../posts/index.html">📚 文章与页面列表</a><a href="../docs/index.html">📄 Markdown 文档中心</a><a href="../index.html#download">⬇ 下载插件</a></div></div></div>
 <div class="wrap">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="../posts/index.html">文章与页面</a> / <span>快速上手：3 分钟装好云端插件市场</span></div>
 <div class="hero-card"><div class="hero-mark">✍️</div><span class="badge article">文章</span><h1 class="title">快速上手：3 分钟装好云端插件市场</h1><div class="desc">只需运行一个小巧的安装包，CorelDRAW 里就多了一个能在线一键安装、免重启更新全部插件的「云端插件市场」。</div><div class="meta"><span style="display:inline-flex;align-items:center;gap:6px"><i class="author-dot">AI</i>cdrai.top</span><span>更新：2026-12-27 10:26</span><span>· 约 3 分钟读完</span><div class="tags"><span class="tag">#新手入门</span><span class="tag">#云端插件市场</span><span class="tag">#快速上手</span></div></div></div>
 
 <div class="layout"><div class="content-card"><article class="md-body" id="articleBody"></article></div><aside class="toc-box" id="tocBox"></aside></div>
-<div class="author-box"><div><div class="ab-t">关于 cdrai.top</div><div class="ab-d">把知识库丢给 AI，不懂代码也能写出 CorelDRAW 插件。欢迎到官网下载安装器与开源插件。</div></div><div class="ab-btns"><a class="ab-btn" href="../index.html">前往官网首页</a><button type="button" class="ab-btn ghost" id="btnCopyLink">🔗 复制本页链接</button></div></div>
 
+<div class="author-box"><div><div class="ab-t">关于 cdrai.top</div><div class="ab-d">把知识库丢给 AI，不懂代码也能写出 CorelDRAW 插件。欢迎到官网下载安装器与开源插件。</div></div><div class="ab-btns"><a class="ab-btn" href="../index.html">前往官网首页</a><button type="button" class="ab-btn ghost" id="btnCopyLink">🔗 复制本页链接</button></div></div>
 </div>
 <div class="footer">© 2026 cdrai.top · 自己的插件自己写 · 阿杰 JSON 插件开源社区</div>
 <script>window.__PAGE__={"format": "md", "raw": "欢迎使用 **cdrai.top 云端插件市场**！本文带你用 3 分钟完成安装并装上第一个 AI 插件。\n\n## 第一步：下载并运行安装包\n\n点击官网首页的 **「免费下载一键安装器」**，下载后双击 `CDRAI云端插件市场安装器.exe`。\n\n> 提示：安装器**只安装一个插件**——「🌐 cdrai.top 云端插件市场」，以及它运行所需的阿杰框架（`ajie.dll` 等）。不会向你电脑塞入一堆用不到的插件。\n\n- 如果 CorelDRAW **正在运行**，安装器会自动弹出提醒并阻止操作，请先关闭 CorelDRAW；\n- 如果提示**权限不足**，点界面上的 **「以管理员身份重启」** 即可自动提权。\n\n![云端插件市场三步上手示意图](/assets/images/cloud-market-intro.png)\n\n## 第二步：重启 CorelDRAW，打开插件市场\n\n重启 CorelDRAW 后，工具栏会出现阿杰图标，点击 **「🌐 cdrai.top 云端插件市场」**：\n\n1. 自动从 `https://cdrai.top/market/index.json` 拉取最新插件列表；\n2. 支持按分类筛选、关键词搜索、查看插件说明文档；\n3. 点 **「安装 / 更新」** 后会校验 SHA256 并写入本地，**无需重启 CorelDRAW 即可在菜单中使用**！\n\n## 第三步：用管理器写文章与新建页面\n\n打开本项目的 `2_官网管理器` 下的 `CDRAI官网管理器.exe`，点击左侧 **「✍️ 写文章 / 新建页面」**：\n\n| 功能 | 生成位置 | 说明 |\n|---|---|---|\n| 写文章 | `posts/<别名>.html` | 适合写教程、更新日志、心得，自动进入文章列表 |\n| 新建独立页面 | `pages/<别名>.html` | 适合落地页、专题页，正文还支持纯 HTML 自定义 |\n\n写完点 **「💾 保存生成页面」** 本地立即可见，再点 **「🚀 保存并发布上线」** 就同步到线上 `https://cdrai.top` 了。\n"};</script>

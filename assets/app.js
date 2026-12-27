@@ -1301,7 +1301,9 @@
       openDoc(docFile);
       $('docs').scrollIntoView({ behavior: 'smooth' });
     } else {
-      location.href = 'docs/index.html?doc=' + encodeURIComponent(docFile);
+      // 独立子页面（plugins/index.html 等）位于子目录，必须基于 <base> 或文档地址解析，否则会跳到 /plugins/docs/... 404
+      var base = document.baseURI || location.href;
+      location.href = new URL('docs/index.html?doc=' + encodeURIComponent(docFile), base).href;
     }
   }
 
