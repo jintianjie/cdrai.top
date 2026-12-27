@@ -24,8 +24,123 @@
 @media (max-width: 860px) { .quick-hub-grid { grid-template-columns: 1fr; } }
 
 </style>
+  <noscript><style>#introLoader{display:none!important}</style></noscript>
 </head>
 <body>
+  <!-- 开场加载动画层：丢知识库 → 提要求 → 发送 → AI 写代码 → 写好 → 缩放进 CDR 模拟器 -->
+  <div class="intro-loader" id="introLoader" role="dialog" aria-label="AI 写插件开场演示">
+    <div class="in-bg-layer" id="inBgLayer">
+      <canvas class="in-fx-canvas" id="inFxCanvas"></canvas>
+      <div class="in-bg-grid"></div>
+      <div class="in-orb in-orb-a"></div>
+      <div class="in-orb in-orb-b"></div>
+      <div class="in-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="in-top">
+      <div class="in-brand"><span class="in-brand-logo">A</span><div><b>cdrai.top · AI 造插件</b><small>实时演绎：从一份知识库到一个 CorelDRAW 插件</small></div></div>
+      <button type="button" class="in-skip-btn" id="inSkipBtn">跳过动画 <kbd>ESC</kbd> ›</button>
+    </div>
+
+    <div class="in-steps-wrap">
+      <div class="in-steps" id="inSteps">
+        <div class="in-step active" data-step="1"><span class="in-st-ic">1</span><span class="in-st-txt">丢知识库给 AI</span></div>
+        <div class="in-link"><i></i></div>
+        <div class="in-step" data-step="2"><span class="in-st-ic">2</span><span class="in-st-txt">提出要求</span></div>
+        <div class="in-link"><i></i></div>
+        <div class="in-step" data-step="3"><span class="in-st-ic">3</span><span class="in-st-txt">发送</span></div>
+        <div class="in-link"><i></i></div>
+        <div class="in-step" data-step="4"><span class="in-st-ic">4</span><span class="in-st-txt">AI 开始写代码</span></div>
+        <div class="in-link"><i></i></div>
+        <div class="in-step" data-step="5"><span class="in-st-ic">5</span><span class="in-st-txt">写好插件</span></div>
+      </div>
+    </div>
+
+    <div class="in-stage-holder" id="inStageHolder">
+      <div class="in-stage" id="inStage">
+        <!-- 阶段 1~3：投喂知识库 + 提需求 + 发送 -->
+        <div class="in-pane in-pane-chat" id="inPaneChat">
+          <div class="in-chat-head">
+            <span class="in-ai-avatar"><i></i></span>
+            <div class="in-ai-meta"><b>AI 插件工程师</b><small id="inAiStatus">等待投喂知识库…</small></div>
+            <span class="in-kb-pill" id="inKbPill">知识库 · 127 KB</span>
+          </div>
+          <div class="in-chat-body" id="inChatBody">
+            <div class="in-dropzone" id="inDropzone">
+              <div class="in-dz-icon"><svg viewBox="0 0 40 44" width="34" height="38"><defs><linearGradient id="kbBookG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect x="5" y="3" width="30" height="38" rx="5" fill="url(#kbBookG)"/><rect x="5" y="3" width="6" height="38" rx="3" fill="#1e40af"/><text x="25" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Segoe UI">AI</text></svg></div>
+              <div class="in-dz-txt"><b>把阿杰知识库丢给 AI</b><small>ajie-knowledge-base.md · VGCore API / 3 键 JSON 规范</small></div>
+              <div class="in-dz-bar"><i id="inKbBar"></i></div>
+              <span class="in-dz-pct" id="inKbPct">0%</span>
+            </div>
+            <div class="in-spec-chips" id="inSpecChips">
+              <span>VGCore 接口调用</span><span>3 键 JSON 规范</span><span>C# 5 内存编译</span><span>排版与单位换算</span>
+            </div>
+            <div class="in-msg in-msg-sys" id="inSysMsg" style="display:none">
+              <span>✔</span><p>已消化阿杰知识库：掌握 <code>CreateEllipse</code>、<code>ApplyUniformFill</code>、3 键 JSON 与 C# 5 编译规则</p>
+            </div>
+            <div class="in-msg in-msg-user" id="inUserMsg" style="display:none">
+              <span class="in-msg-tag">我</span><p id="inUserText"></p>
+            </div>
+            <div class="in-thinking" id="inThinking" style="display:none"><span>AI 正在思考排版方案</span><i></i><i></i><i></i></div>
+          </div>
+          <div class="in-composer" id="inComposer">
+            <div class="in-input-box" id="inInputBox"><span id="inTypeText"></span><i class="in-cursor" id="inCursor"></i><span class="in-input-hint" id="inInputHint">输入你的插件需求…</span></div>
+            <button type="button" class="in-send-btn" id="inSendBtn"><span>发送</span><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-6l10-2-10-2V4l19 8z"/></svg></button>
+          </div>
+        </div>
+
+        <!-- 阶段 4~5：AI 写代码 + A4 同步生成编号圆 -->
+        <div class="in-pane in-pane-code" id="inPaneCode" style="display:none">
+          <div class="in-code-head">
+            <div class="in-file-tab"><span class="in-dot-r"></span> numbered-circles.ajie.json <small>C# 5 · VGCore</small></div>
+            <div class="in-compile-pct"><b id="inPctNum">0</b><span>%</span><em id="inCompileLabel">正在生成代码</em></div>
+          </div>
+          <div class="in-code-main">
+            <div class="in-code-editor" id="inCodeEditor"></div>
+            <div class="in-preview-side">
+              <div class="in-prev-label">CorelDRAW A4 画布实时预览</div>
+              <div class="in-mini-cdr"><canvas id="inMiniA4" width="240" height="330"></canvas></div>
+              <div class="in-prev-status" id="inPrevStatus">等待对象生成…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="in-done-banner" id="inDoneBanner" style="display:none">
+          <span class="in-done-check">✓</span>
+          <div><b>插件写好啦！</b><small>3 键 JSON 编译通过 · 正在装入 CorelDRAW…</small></div>
+          <span class="in-done-tag">READY</span>
+        </div>
+
+        <!-- 飞行交接面：缩放过程中与落地 CDR 窗口外观一致 -->
+        <div class="in-landing-face" id="inLandingFace" style="display:none">
+          <div class="in-lf-bar"><span class="in-lf-logo"></span><span>CorelDRAW 2026 - 未命名 -1*</span><span class="in-lf-tag">插件已载入</span></div>
+          <div class="in-lf-body">
+            <div class="in-lf-tools"></div>
+            <div class="in-lf-canvas"><canvas id="inFlyCanvas" width="600" height="360"></canvas></div>
+          </div>
+        </div>
+
+        <div class="in-fly-file" id="inFlyFile" style="display:none">
+          <div class="in-ff-icon">MD</div>
+          <div><b>ajie-knowledge-base.md</b><small>127 KB · 完整插件规范</small></div>
+        </div>
+        <div class="in-shockwave" id="inShockwave"></div>
+      </div>
+    </div>
+
+    <div class="in-bottom">
+      <div class="in-progress-row">
+        <span class="in-cap" id="inCaption">准备就绪：把知识库丢给 AI…</span>
+        <span class="in-pct" id="inTotalPct">0%</span>
+      </div>
+      <div class="in-total-bar"><i id="inTotalBar"></i></div>
+      <div class="in-ctrl-row">
+        <span class="in-tip">移动鼠标体验 3D 视角 · 按 Enter / 空格 加速当前步骤</span>
+        <button type="button" class="in-action-btn" id="inActionBtn">立即发送 ↵</button>
+      </div>
+    </div>
+  </div>
+
   <div class="scroll-progress" id="scrollProgress"></div>
   <div class="bg-grid-overlay" aria-hidden="true"></div>
 
@@ -120,6 +235,7 @@
             <span>✓ 无需装 VS 环境</span>
             <span>✓ 支持 DeepSeek / Kimi / 豆包 / 元宝</span>
             <span>✓ MIT 全开源</span>
+            <button type="button" class="intro-replay-chip" id="btnReplayIntro" title="重新播放「知识库到插件」开场动画">↻ 重播开场动画</button>
           </div>
         </div>
 
@@ -568,5 +684,6 @@
   <script src="assets/markdown.js"></script>
   <script src="assets/presets.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/home-page.js"></script>
 </body>
 </html>
