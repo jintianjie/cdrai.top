@@ -27,9 +27,7 @@
   }
   function isModalOpen() {
     var mo = $('modalOverlay');
-    if (mo && mo.style.display && mo.style.display !== 'none') return true;
-    var qs = $('qsLoader');
-    return !!(qs && !qs.hidden);
+    return !!(mo && mo.style.display && mo.style.display !== 'none');
   }
 
   function computeStops() {
@@ -270,6 +268,8 @@
    * ===================================================================== */
   var ORDER = { idle: 0, kb: 1, req: 2, send: 3, code: 4, done: 5, fly: 6, over: 7 };
   var phase = 'idle';
+  var introOpts = { slow: false, readFullAtEnd: false };
+  function paceMs(fastMs, slowMs) { return introOpts.slow ? slowMs : fastMs; }
   var timers = [], intervals = [];
   var fxRaf = null, particles = [], ambient = [];
   var prog = { from: 0, to: 0, t0: 0, dur: 1 };
@@ -491,6 +491,11 @@
 
     var st = $('inStage');
     st.classList.remove('is-done');
+    if ($('inDoneActions')) $('inDoneActions').hidden = true;
+    if ($('inActionBtn')) $('inActionBtn').style.display = '';
+    var tipEl = document.querySelector('.in-bottom .in-tip');
+    if (tipEl) tipEl.style.display = '';
+    if ($('inSkipBtn')) $('inSkipBtn').innerHTML = '跳过动画 <kbd>ESC</kbd> ›';
     st.style.transform = '';
     st.style.opacity = '';
     st.style.setProperty('--rx', '0deg');
@@ -537,7 +542,7 @@
   /* ---------- 阶段 1：把知识库丢给 AI ---------- */
   function runKB() {
     setStepUI(1, '第 1 步 / 共 5 步：先把阿杰知识库丢给 AI…');
-    setProgress(0, 22, 900);
+    setProgress(0, 22, paceMs(900, 2300));
     $('inActionBtn').textContent = '跳过投喂 »';
 
     var file = $('inFlyFile');
@@ -551,7 +556,7 @@
       { transform: 'translate(-260px, -40px) rotate(-14deg) scale(.85)', opacity: 0 },
       { transform: 'translate(-90px, -10px) rotate(-8deg) scale(1)', opacity: 1, offset: 0.28 },
       { transform: 'translate(' + targetX + 'px, ' + targetY + 'px) rotate(0deg) scale(.45)', opacity: 0.9 }
-    ], { duration: 620, easing: 'cubic-bezier(.25,.85,.3,1)', fill: 'forwards' });
+    ], { duration: paceMs(620, 1050), easing: 'cubic-bezier(.25,.85,.3,1)', fill: 'forwards' });
 
     anim.onfinish = function () {
       if (phase !== 'kb') return;
@@ -575,7 +580,7 @@
       // 知识库百分比快速读条
       var t0 = performance.now();
       var iv = every(function () {
-        var p = clamp((performance.now() - t0) / 420, 0, 1);
+        var p = clamp((performance.now() - t0) / paceMs(420, 800), 0, 1);
         $('inKbBar').style.width = (p * 100) + '%';
         $('inKbPct').textContent = Math.round(p * 100) + '%';
         if (p >= 1) {
@@ -587,7 +592,7 @@
       }, 30);
     };
 
-    later(function () { runReq(); }, 1020);
+    later(function () { runReq(); }, paceMs(1020, 2450));
   }
 
   /* ---------- 阶段 2：提出要求 ---------- */
@@ -601,7 +606,7 @@
     document.querySelectorAll('#inSpecChips span').forEach(function (s) { s.classList.add('lit'); });
     if ($('inFlyFile')) $('inFlyFile').style.display = 'none';
     setStepUI(2, '第 2 步 / 共 5 步：用大白话提出要求，不懂代码也能说…');
-    setProgress(22, 38, 900);
+    setProgress(22, 38, paceMs(900, 2350));
     $('inInputBox').classList.add('focus');
     $('inInputHint').style.opacity = '0';
     $('inSendBtn').classList.add('armed');
@@ -616,9 +621,9 @@
         clearInterval(iv);
         intervals = intervals.filter(function (x) { return x !== iv; });
       }
-    }, 30);
+    }, paceMs(30, 60));
 
-    later(function () { runSend(); }, 880);
+    later(function () { runSend(); }, paceMs(880, 2450));
   }
 
   /* ---------- 阶段 3：发送 ---------- */
@@ -627,7 +632,7 @@
     clearTimers();
     phase = 'send';
     setStepUI(3, '第 3 步 / 共 5 步：一键发送给 AI，需求开始变成代码！');
-    setProgress(38, 48, 480);
+    setProgress(38, 48, paceMs(480, 1250));
 
     $('inTypeText').textContent = promptText;
     $('inInputHint').style.opacity = '0';
@@ -659,7 +664,7 @@
     }, 300);
 
     $('inActionBtn').textContent = '立即开始写代码 »';
-    later(function () { runCode(); }, 620);
+    later(function () { runCode(); }, paceMs(620, 1350));
   }
 
   /* ---------- 阶段 4：AI 开始写代码 ---------- */
@@ -701,7 +706,7 @@
     $('inCodeEditor').innerHTML = '';
 
     setStepUI(4, '第 4 步 / 共 5 步：AI 开始写代码——左侧写代码，右侧 A4 同步长出来！');
-    setProgress(48, 94, 1650);
+    setProgress(48, 94, paceMs(1650, 3200));
     $('inPaneChat').style.display = 'none';
     var pc = $('inPaneCode');
     pc.style.display = 'flex';
@@ -711,7 +716,7 @@
 
     // 代码逐行倾泻 + 百分比 + A4 圆点同步生成
     var t0 = performance.now();
-    var dur = 1520;
+    var dur = paceMs(1520, 3100);
     var iv = every(function () {
       var p = clamp((performance.now() - t0) / dur, 0, 1);
       renderCodeUpTo(Math.ceil(p * CODE_LINES.length));
@@ -725,7 +730,7 @@
       }
     }, 40);
 
-    later(function () { runDone(); }, 1700);
+    later(function () { runDone(); }, paceMs(1700, 3400));
   }
 
   /* ---------- 阶段 5：写好 ---------- */
@@ -740,15 +745,30 @@
     $('inPrevStatus').textContent = '✔ 12 个编号圆全部就位';
     drawMiniA4(performance.now());
 
-    setStepUI(5, '第 5 步 / 共 5 步：插件写好啦！马上把它装进右侧 CorelDRAW 模拟器…');
-    setProgress(94, 100, 420);
     $('inStage').classList.add('is-done');
     $('inDoneBanner').style.display = 'flex';
-    $('inActionBtn').textContent = '立即查看画布 »';
 
     var sr = $('inStage').getBoundingClientRect();
     burst(sr.left + sr.width * 0.5, sr.top + 40, 52, ['#34d399', '#38bdf8', '#6ee7b7', '#fde68a'], 1.35);
 
+    if (introOpts.readFullAtEnd) {
+      setStepUI(5, '✔ 快速入门流程演示完成！点击下方「阅读全文」查看完整图文指南');
+      setProgress(94, 100, 420);
+      $('inCompileLabel').textContent = '已就绪 ✔';
+      $('inActionBtn').style.display = 'none';
+      var tipEl2 = document.querySelector('.in-bottom .in-tip');
+      if (tipEl2) tipEl2.style.display = 'none';
+      if ($('inDoneActions')) $('inDoneActions').hidden = false;
+      if ($('inSkipBtn')) $('inSkipBtn').innerHTML = '关闭 <kbd>ESC</kbd> ›';
+      // 标记完成（停留在此页，不自动飞走）
+      document.body.dataset.introState = 'done';
+      window.__introDone = true;
+      return;
+    }
+
+    setStepUI(5, '第 5 步 / 共 5 步：插件写好啦！马上把它装进右侧 CorelDRAW 模拟器…');
+    setProgress(94, 100, 420);
+    $('inActionBtn').textContent = '立即查看画布 »';
     later(function () { runFly(); }, 820);
   }
 
@@ -849,9 +869,10 @@
     setTimeout(computeStops, 150);
   }
 
-  function playIntro() {
+  function playIntro(opts) {
     var loader = $('introLoader');
     if (!loader) return;
+    introOpts = { slow: !!(opts && opts.slow), readFullAtEnd: !!(opts && opts.readFullAtEnd) };
     clearTimers();
     if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
     phase = 'idle';
@@ -884,6 +905,12 @@
       e.stopPropagation();
       advanceByPhase();
     });
+    if ($('inDemoCloseBtn')) {
+      $('inDemoCloseBtn').addEventListener('click', function (e) { e.stopPropagation(); cleanupIntro(false); });
+    }
+    if ($('inReadFullBtn')) {
+      $('inReadFullBtn').addEventListener('click', function () { cleanupIntro(false); });
+    }
     $('inSendBtn').addEventListener('click', function (e) {
       e.stopPropagation();
       if (phase === 'kb') { runKBToEndAndReq(); }
@@ -950,7 +977,7 @@
     else if (phase === 'req') runSend();
     else if (phase === 'send') runCode();
     else if (phase === 'code') runDone();
-    else if (phase === 'done') runFly();
+    else if (phase === 'done') { if (introOpts.readFullAtEnd) { if ($('inReadFullBtn')) $('inReadFullBtn').click(); } else runFly(); }
   }
 
   function jumpToStep(n) {
@@ -992,136 +1019,14 @@
   }
 
   /* =====================================================================
-   * 三、「快速入门」入口 + 慢节奏加载动画 + 完成后显示「阅读全文」
+   * 三、「快速入门」按钮：播放同一套 5 步 AI 动画（放慢节奏），完成后显示「阅读全文」
    * ===================================================================== */
-  var QS_STAGES = [
-    {
-      title: '正在检查安装包与运行环境…',
-      sub: '核对 CorelDRAW 2025 / 2026 与阿杰运行时 v1.27，支持一键安装器与绿色包',
-      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'
-    },
-    {
-      title: '正在为你准备阿杰知识库…',
-      sub: '整理 ajie-knowledge-base.md（127 KB 规范），喂给 DeepSeek / Kimi / 豆包即可',
-      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.5-2-6.5-2-9-1v13c2.5-1 6.5-1 9 1 2.5-2 6.5-2 9-1V5c-2.5-1-6.5-1-9 1z"/><path d="M12 6v13"/></svg>'
-    },
-    {
-      title: '正在整理「一句话造插件」步骤…',
-      sub: '从大白话描述需求，到 AI 输出「名称 / xaml / xaml.cs」3 键 JSON 的完整链路',
-      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>'
-    },
-    {
-      title: '正在生成图文快速入门指南…',
-      sub: '汇总 3 种安装方式、插件存放目录与安全说明，马上为你打开全文入口',
-      icon: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>'
-    }
-  ];
-  var qsRaf = null;
-  var qsDoneFlag = false;
-
-  function resetQsUI() {
-    if (qsRaf) { cancelAnimationFrame(qsRaf); qsRaf = null; }
-    qsDoneFlag = false;
-    $('qsCard').classList.remove('is-done');
-    $('qsLoadingView').style.display = '';
-    $('qsFlowBar').style.display = '';
-    $('qsDoneView').hidden = true;
-    $('qsBadge').className = 'qs-badge';
-    $('qsBadge').innerHTML = '<i></i>快速入门 · 正在加载';
-    $('btnQsCancel').textContent = '取消加载 ✕';
-    $('qsBarFill').classList.remove('done');
-    $('qsBarFill').style.width = '0%';
-    $('qsArc').style.strokeDashoffset = '427.26';
-    $('qsPctNum').textContent = '0';
-    $('qsBarTip').textContent = '请稍候，正在为你整理快速入门内容（约 9 秒，不着急）…';
-    setQsStage(0);
-  }
-
-  function setQsStage(idx) {
-    var st = QS_STAGES[idx];
-    if (!st) return;
-    var iconEl = $('qsRingIcon');
-    if (iconEl.getAttribute('data-si') !== String(idx)) {
-      iconEl.setAttribute('data-si', String(idx));
-      iconEl.innerHTML = st.icon;
-      iconEl.style.animation = 'none';
-      void iconEl.offsetWidth;
-      iconEl.style.animation = '';
-    }
-    $('qsStageTitle').textContent = st.title;
-    $('qsStageSub').textContent = st.sub;
-    document.querySelectorAll('#qsStepList li').forEach(function (li, i) {
-      li.classList.toggle('active', i === idx);
-      li.classList.toggle('done', i < idx);
-    });
-    document.querySelectorAll('#qsFlowBar .qmf-node').forEach(function (n, i) {
-      n.classList.toggle('on', i <= idx);
-    });
-  }
-
-  function showQsDone() {
-    if (qsDoneFlag) return;
-    qsDoneFlag = true;
-    if (qsRaf) { cancelAnimationFrame(qsRaf); qsRaf = null; }
-    $('qsArc').style.strokeDashoffset = '0';
-    $('qsPctNum').textContent = '100';
-    $('qsBarFill').style.width = '100%';
-    $('qsBarFill').classList.add('done');
-    $('qsBarTip').textContent = '加载完成！点击下方「阅读全文」按钮查看完整图文指南';
-    $('qsBadge').className = 'qs-badge done';
-    $('qsBadge').innerHTML = '<i></i>快速入门 · 100% 加载完成';
-    $('btnQsCancel').textContent = '关闭 ✕';
-    $('qsLoadingView').style.display = 'none';
-    $('qsFlowBar').style.display = 'none';
-    $('qsDoneView').hidden = false;
-    $('qsCard').classList.add('is-done');
-  }
-
-  function closeQsLoader() {
-    if (qsRaf) { cancelAnimationFrame(qsRaf); qsRaf = null; }
-    var l = $('qsLoader');
-    if (l) l.hidden = true;
-  }
-
-  function openQsLoader() {
-    var l = $('qsLoader');
-    if (!l) return;
-    resetQsUI();
-    l.hidden = false;
-    var t0 = performance.now();
-    var stageSpan = 2100;      // 每个阶段 2.1 秒，从容可读
-    var totalDur = 8400;       // 主体加载 8.4 秒，随后收尾到完成页
-
-    function tick(now) {
-      if (l.hidden || qsDoneFlag) return;
-      var elapsed = now - t0;
-      var raw = clamp(elapsed / totalDur, 0, 1);
-      // 连续平滑进度（单调递增，不卡顿、不跳跃）
-      var smooth = 0.35 * raw + 0.65 * (raw * raw * (3 - 2 * raw));
-      if (elapsed >= totalDur) {
-        showQsDone();
-        return;
-      }
-      var pct = Math.min(99, Math.floor(smooth * 100));
-      $('qsPctNum').textContent = String(pct);
-      $('qsArc').style.strokeDashoffset = String((427.26 * (1 - smooth)).toFixed(2));
-      $('qsBarFill').style.width = (smooth * 100).toFixed(2) + '%';
-      setQsStage(Math.min(3, Math.floor(elapsed / stageSpan)));
-      qsRaf = requestAnimationFrame(tick);
-    }
-    qsRaf = requestAnimationFrame(tick);
-  }
-
   function initQuickEntry() {
-    if (!$('btnQuickEntry') || !$('qsLoader')) return;
-    $('btnQuickEntry').addEventListener('click', openQsLoader);
-    $('btnQsCancel').addEventListener('click', closeQsLoader);
-    $('btnQsCloseDone').addEventListener('click', closeQsLoader);
-    window.addEventListener('keydown', function (e) {
-      if ($('qsLoader').hidden) return;
-      if (e.key === 'Escape') { e.preventDefault(); closeQsLoader(); }
+    var btn = $('btnQuickEntry');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      playIntro({ slow: true, readFullAtEnd: true });
     });
-    window.QSLoader = { open: openQsLoader, close: closeQsLoader, finish: showQsDone };
   }
 
   function init() {
