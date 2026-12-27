@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <base href="../" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>插件库 — cdrai.top（23+ 款 99% AI 编写 CorelDRAW 插件）</title>
+  <meta name="description" content="CorelDRAW 插件库：全部 99% 代码由 AI 编写，支持搜索、分类筛选、下载 JSON 与查看 .md 使用说明书。" />
+  <meta name="keywords" content="CorelDRAW插件,CDR插件,AI写插件,阿杰插件,cdrai.top,知识库,JSON插件,开源插件" />
+  <meta property="og:title" content="cdrai.top · 自己的插件自己写（99% 代码由 AI 编写）" />
+  <meta property="og:description" content="知识库 + 任何聊天 AI = 你的专属 CorelDRAW 插件。不懂代码也能写！" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23061333'/%3E%3Cpath d='M18 46 L32 16 L46 46' stroke='%2338bdf8' fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%232563eb'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css" />
+<base href="../" />
+  <style>
+
+.standalone-main { padding-top: 62px; min-height: calc(100vh - 120px); }
+.plugins-section, .docs-section { padding-top: 42px !important; }
+.section-head { margin-bottom: 22px !important; }
+.docs-shell { height: calc(100vh - 300px); min-height: 560px; }
+@media (max-width: 900px) { .standalone-main { padding-top: 48px; } .docs-shell { height: auto; min-height: 70vh; } }
+
+  </style>
+</head>
+
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+<div class="announce-bar" id="announceBar">
+    <div class="container announce-inner">
+      <span class="pulse-dot"></span>
+      <span id="announceText">开源啦！运行时 + 宿主 + 23 款插件 + AI 知识库全部 MIT 开源</span>
+      <a href="#download" class="announce-link">立即查看 →</a>
+      <button class="announce-close" id="announceClose" aria-label="关闭公告">✕</button>
+    </div>
+  </div>
+
+<header class="site-nav" id="siteNav">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-logo">
+          <svg viewBox="0 0 40 40" width="34" height="34"><polygon points="20,2 37,11.5 37,28.5 20,38 3,28.5 3,11.5" fill="rgba(37,99,235,.22)" stroke="#38bdf8" stroke-width="1.6"/><path d="M13 28 L20 12 L27 28" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="24" r="2.5" fill="#60a5fa"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong id="brandName">cdrai.top</strong>
+          <small id="brandSub">阿杰 AI 插件生态</small>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks"></nav>
+      <div class="nav-actions">
+        <a href="#" class="icon-link" id="navGithub" target="_blank" rel="noopener" title="GitHub 开源仓库">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.15c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="downloads/cdrai-ajie-v1.27-setup.exe" download class="btn btn-sm btn-primary nav-dl-btn" id="navDlBtn">⬇ 立即下载</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+      </div>
+    </div>
+  </header>
+  <main class="standalone-main">
+<section class="section plugins-section" id="plugins">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="sec-eyebrow">OPEN SOURCE PLUGIN HUB</span>
+          <h2>每一款插件，<span class="grad-text">99% 代码都出自 AI</span></h2>
+          <p>从巡边切割、色彩补偿、离线 OCR 到透视矫正——全部都是靠这份知识库让 AI 写出来的。点卡片可查看配套 <code>.md</code> 说明书。</p>
+        </div>
+        <div class="plugin-filters reveal">
+          <div class="search-box">
+            <span>🔍</span><input type="text" id="pluginSearch" placeholder="搜索插件名称、功能关键词，如：切割、OCR、颜色、排版…" />
+          </div>
+          <div class="cat-chips" id="pluginCats"></div>
+        </div>
+        <div class="plugin-meta-row"><span id="pluginCount">加载中…</span></div>
+        <div class="plugin-grid" id="pluginGrid"></div>
+        <div class="plugin-empty" id="pluginEmpty" style="display:none">没有找到匹配的插件，换个关键词试试？</div>
+      </div>
+    </section>
+  </main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong id="footerBrand">cdrai.top</strong>
+        <p id="footerSlogan">让每个人都能给 CorelDRAW 造工具。</p>
+      </div>
+      <div class="footer-links" id="footerLinks"></div>
+      <div class="footer-right">
+        <a href="#" id="footerGithub" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a>
+        <span id="footerCopyright">© 2026 cdrai.top · MIT License</span>
+        <span id="footerIcp"></span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-top" id="backTop" title="回到顶部">↑</button>
+  <div class="toast-box" id="toastBox"></div>
+  <div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal-card tech-card" id="modalCard">
+      <div class="modal-head"><h3 id="modalTitle">详情</h3><button class="modal-close" id="modalClose">✕</button></div>
+      <div class="modal-body md-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="content/bundle.js"></script>
+  <script src="assets/markdown.js"></script>
+  <script src="assets/presets.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

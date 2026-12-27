@@ -22,11 +22,11 @@
     },
     {
       "label": "插件库",
-      "href": "#plugins"
+      "href": "plugins/index.html"
     },
     {
-      "label": "文档中心 .md",
-      "href": "#docs"
+      "label": "文档中心",
+      "href": "docs/index.html"
     },
     {
       "label": "文章与页面",

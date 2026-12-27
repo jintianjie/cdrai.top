@@ -11,6 +11,19 @@
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23061333'/%3E%3Cpath d='M18 46 L32 16 L46 46' stroke='%2338bdf8' fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%232563eb'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="assets/style.css" />
+<style>
+
+.quick-hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.quick-hub-card { display: flex; align-items: center; gap: 18px; padding: 22px 26px; text-decoration: none; color: inherit; transition: all .2s; border-radius: 16px; }
+.quick-hub-card:hover { transform: translateY(-3px); border-color: rgba(56,189,248,.65); box-shadow: 0 14px 40px rgba(2,10,28,.45); }
+.qhc-icon { font-size: 34px; width: 58px; height: 58px; border-radius: 14px; background: rgba(37,99,235,.18); border: 1px solid rgba(56,189,248,.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.qhc-body { flex: 1; }
+.qhc-body h3 { font-size: 19px; margin: 0 0 6px; color: #f1f5f9; }
+.qhc-body p { margin: 0; font-size: 13px; color: #93a7cc; line-height: 1.6; }
+.qhc-arrow { font-size: 14px; font-weight: 700; color: #38bdf8; white-space: nowrap; }
+@media (max-width: 860px) { .quick-hub-grid { grid-template-columns: 1fr; } }
+
+</style>
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
@@ -53,7 +66,7 @@
   <main>
     <!-- HERO -->
     <section class="hero" id="hero">
-      <!-- 首屏背景已收敛为纯色渐变，不再使用粒子连线画布 -->
+      <canvas id="heroCanvas" class="hero-canvas"></canvas>
       <div class="hero-glow glow-a"></div>
       <div class="hero-glow glow-b"></div>
       <div class="container hero-grid">
@@ -406,68 +419,26 @@
       </div>
     </section>
 
-    <!-- 插件库 -->
-    <section class="section plugins-section" id="plugins">
+    <!-- 独立板块快捷入口（原插件库与文档中心已拆分为独立页面） -->
+    <section class="section quick-hub-section" id="quickHub" style="padding:28px 0">
       <div class="container">
-        <div class="section-head reveal">
-          <span class="sec-eyebrow">OPEN SOURCE PLUGIN HUB</span>
-          <h2>每一款插件，<span class="grad-text">99% 代码都出自 AI</span></h2>
-          <p>从巡边切割、色彩补偿、离线 OCR 到透视矫正——全部都是靠这份知识库让 AI 写出来的。点卡片可查看配套 <code>.md</code> 说明书。</p>
-        </div>
-        <div class="plugin-filters reveal">
-          <div class="search-box">
-            <span>🔍</span><input type="text" id="pluginSearch" placeholder="搜索插件名称、功能关键词，如：切割、OCR、颜色、排版…" />
-          </div>
-          <div class="cat-chips" id="pluginCats"></div>
-        </div>
-        <div class="plugin-meta-row"><span id="pluginCount">加载中…</span></div>
-        <div class="plugin-grid" id="pluginGrid"></div>
-        <div class="plugin-empty" id="pluginEmpty" style="display:none">没有找到匹配的插件，换个关键词试试？</div>
-      </div>
-    </section>
-
-    <!-- Markdown 文档中心 -->
-    <section class="section docs-section" id="docs">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="sec-eyebrow">MARKDOWN POWERED · 原生支持 .md 文件</span>
-          <h2>全站文档，<span class="grad-text">都是 .md 文件</span></h2>
-          <p>本模块直接读取并渲染 <code>content/docs/*.md</code> 文件。你也可以<b>把自己的 .md 文件拖进来</b>，立刻在线渲染预览、复制或下载。</p>
-        </div>
-
-        <div class="docs-toolbar reveal">
-          <label class="btn btn-sm btn-primary cursor-pointer">
-            📂 选择本地 .md 文件预览
-            <input type="file" id="mdFileInput" accept=".md,.markdown,.txt" multiple hidden />
-          </label>
-          <span class="drop-hint">💡 支持拖拽多个 .md 文件到这里 · 支持表格 / 代码高亮 / 目录大纲 / 下载原始 .md</span>
-          <button class="btn btn-sm btn-outline" id="btnReloadDocs">↻ 重新扫描 .md 文件</button>
-        </div>
-
-        <div class="docs-shell tech-card reveal" id="docsShell">
-          <aside class="docs-sidebar">
-            <div class="docs-search-wrap"><input type="text" id="docsSearch" placeholder="搜索 .md 文档标题或内容…" /></div>
-            <div class="docs-groups" id="docsGroups"></div>
-            <div class="docs-list" id="docsList"></div>
-          </aside>
-          <div class="docs-content">
-            <div class="docs-topbar">
-              <div class="docs-path">
-                <span class="md-file-badge">.md</span>
-                <span id="docsCrumb">content/docs/</span>
-              </div>
-              <div class="docs-actions">
-                <span class="src-badge" id="docsSourceBadge">实时读取</span>
-                <button class="btn btn-xs btn-outline" id="btnTocToggle">目录</button>
-                <button class="btn btn-xs btn-outline" id="btnCopyDoc">复制全文</button>
-                <a class="btn btn-xs btn-primary" id="btnDownloadDoc" href="#" download>⬇ 下载 .md</a>
-              </div>
+        <div class="quick-hub-grid">
+          <a class="quick-hub-card tech-card" href="plugins/index.html">
+            <div class="qhc-icon">🧩</div>
+            <div class="qhc-body">
+              <h3>插件库（23+ 款）</h3>
+              <p>全部 99% 代码由 AI 编写，按分类搜索、一键下载 JSON、查看说明书。</p>
             </div>
-            <div class="docs-body-wrap" id="docsBodyWrap">
-              <article class="md-body" id="docsArticle"></article>
-              <aside class="docs-toc" id="docsToc"></aside>
+            <span class="qhc-arrow">进入插件库 →</span>
+          </a>
+          <a class="quick-hub-card tech-card" href="docs/index.html">
+            <div class="qhc-icon">📄</div>
+            <div class="qhc-body">
+              <h3>Markdown 文档中心</h3>
+              <p>新手教程、FAQ、全部插件 .md 说明书，支持本地 .md 拖入预览。</p>
             </div>
-          </div>
+            <span class="qhc-arrow">打开文档中心 →</span>
+          </a>
         </div>
       </div>
     </section>

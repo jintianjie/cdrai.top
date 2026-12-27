@@ -59,16 +59,16 @@
   function applySiteConfig() {
     var s = state.site || {};
     if (s.brand) {
-      document.title = s.brand + ' — 自己的插件自己写 | 99% 代码由 AI 编写的 CorelDRAW 插件生态';
-      $('brandName').textContent = s.brand; $('footerBrand').textContent = s.brand;
+      if ($('hero')) document.title = s.brand + ' — 自己的插件自己写 | 99% 代码由 AI 编写的 CorelDRAW 插件生态';
+      if ($('brandName')) $('brandName').textContent = s.brand;
+      if ($('footerBrand')) $('footerBrand').textContent = s.brand;
     }
-    if (s.brandSub) $('brandSub').textContent = s.brandSub;
-    if (s.version) { /* 可用于版本徽标 */ }
-    if (s.announcement) $('announceText').textContent = s.announcement;
+    if (s.brandSub && $('brandSub')) $('brandSub').textContent = s.brandSub;
+    if (s.announcement && $('announceText')) $('announceText').textContent = s.announcement;
     if (s.githubUrl) {
       ['navGithub', 'btnStar', 'dlGithubBtn', 'footerGithub'].forEach(function (id) { if ($(id)) $(id).href = s.githubUrl; });
       var parts = s.githubUrl.replace(/\/$/, '').split('/');
-      if (parts.length >= 2) $('repoNameLabel').textContent = parts[parts.length - 2] + '/' + parts[parts.length - 1];
+      if (parts.length >= 2 && $('repoNameLabel')) $('repoNameLabel').textContent = parts[parts.length - 2] + '/' + parts[parts.length - 1];
     }
     if (s.theme) {
       var root = document.documentElement.style;
@@ -80,53 +80,53 @@
     }
     if (s.nav && s.nav.length) {
       var html = s.nav.map(function (n) { return '<a href="' + MD.esc(n.href) + '">' + MD.esc(n.label) + '</a>'; }).join('');
-      $('navLinks').innerHTML = html;
-      $('footerLinks').innerHTML = html;
+      if ($('navLinks')) $('navLinks').innerHTML = html;
+      if ($('footerLinks')) $('footerLinks').innerHTML = html;
     }
     var h = s.hero || {};
-    if (h.badge) $('heroBadgeText').textContent = h.badge;
-    if (h.titleLine1) $('heroTitle1').textContent = h.titleLine1;
-    if (h.titleLine2) $('heroTitle2').textContent = h.titleLine2;
-    if (h.percentLabel) $('percentLabel').textContent = h.percentLabel;
-    if (h.subtitle) $('heroSubtitle').textContent = h.subtitle;
-    if (h.ctaPrimaryText) $('ctaPrimaryText').textContent = h.ctaPrimaryText;
-    if (h.ctaPrimaryUrl) $('ctaPrimary').href = h.ctaPrimaryUrl;
-    if (h.ctaSecondaryText) $('ctaSecondaryText').textContent = h.ctaSecondaryText;
-    if (h.ctaSecondaryUrl) $('ctaSecondary').href = h.ctaSecondaryUrl;
-    if (h.ctaKbText) $('ctaKbText').textContent = h.ctaKbText;
-    if (h.ctaKbUrl) $('ctaKb').href = h.ctaKbUrl;
+    if (h.badge && $('heroBadgeText')) $('heroBadgeText').textContent = h.badge;
+    if (h.titleLine1 && $('heroTitle1')) $('heroTitle1').textContent = h.titleLine1;
+    if (h.titleLine2 && $('heroTitle2')) $('heroTitle2').textContent = h.titleLine2;
+    if (h.percentLabel && $('percentLabel')) $('percentLabel').textContent = h.percentLabel;
+    if (h.subtitle && $('heroSubtitle')) $('heroSubtitle').textContent = h.subtitle;
+    if (h.ctaPrimaryText && $('ctaPrimaryText')) $('ctaPrimaryText').textContent = h.ctaPrimaryText;
+    if (h.ctaPrimaryUrl && $('ctaPrimary')) $('ctaPrimary').href = h.ctaPrimaryUrl;
+    if (h.ctaSecondaryText && $('ctaSecondaryText')) $('ctaSecondaryText').textContent = h.ctaSecondaryText;
+    if (h.ctaSecondaryUrl && $('ctaSecondary')) $('ctaSecondary').href = h.ctaSecondaryUrl;
+    if (h.ctaKbText && $('ctaKbText')) $('ctaKbText').textContent = h.ctaKbText;
+    if (h.ctaKbUrl && $('ctaKb')) $('ctaKb').href = h.ctaKbUrl;
     if (s.footer) {
-      if (s.footer.slogan) $('footerSlogan').textContent = s.footer.slogan;
-      if (s.footer.copyright) $('footerCopyright').textContent = s.footer.copyright;
-      if (s.footer.icp) $('footerIcp').textContent = s.footer.icp;
+      if (s.footer.slogan && $('footerSlogan')) $('footerSlogan').textContent = s.footer.slogan;
+      if (s.footer.copyright && $('footerCopyright')) $('footerCopyright').textContent = s.footer.copyright;
+      if (s.footer.icp && $('footerIcp')) $('footerIcp').textContent = s.footer.icp;
     }
     var stats = s.stats || [];
-    if (stats.length) {
+    if (stats.length && $('statsStrip')) {
       $('statsStrip').innerHTML = stats.map(function (it) {
         return '<div class="stat-item"><div class="stat-val">' + MD.esc(it.value) + '</div><div class="stat-label">' + MD.esc(it.label) + '</div></div>';
       }).join('');
     }
     if (s.lab) {
-      if (s.lab.title) $('labTitle').textContent = s.lab.title;
-      if (s.lab.subtitle) $('labSubtitle').textContent = s.lab.subtitle;
+      if (s.lab.title && $('labTitle')) $('labTitle').textContent = s.lab.title;
+      if (s.lab.subtitle && $('labSubtitle')) $('labSubtitle').textContent = s.lab.subtitle;
     }
     renderFaq();
   }
 
   /* ---------------- 导航 / 滚动 / Reveal ---------------- */
   function initCommon() {
-    $('announceClose').onclick = function () { $('announceBar').style.display = 'none'; };
-    $('menuToggle').onclick = function () { $('navLinks').classList.toggle('open'); };
+    if ($('announceClose')) $('announceClose').onclick = function () { $('announceBar').style.display = 'none'; };
+    if ($('menuToggle')) $('menuToggle').onclick = function () { if ($('navLinks')) $('navLinks').classList.toggle('open'); };
     document.addEventListener('click', function (e) {
-      if (e.target.closest('#navLinks a')) $('navLinks').classList.remove('open');
+      if (e.target.closest('#navLinks a') && $('navLinks')) $('navLinks').classList.remove('open');
     });
     window.addEventListener('scroll', function () {
       var doc = document.documentElement;
       var max = doc.scrollHeight - window.innerHeight;
-      $('scrollProgress').style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
-      $('backTop').classList.toggle('show', window.scrollY > 600);
+      if ($('scrollProgress')) $('scrollProgress').style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+      if ($('backTop')) $('backTop').classList.toggle('show', window.scrollY > 600);
     }, { passive: true });
-    $('backTop').onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if ($('backTop')) $('backTop').onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -156,8 +156,8 @@
     });
 
     // Modal
-    $('modalClose').onclick = closeModal;
-    $('modalOverlay').addEventListener('click', function (e) { if (e.target === $('modalOverlay')) closeModal(); });
+    if ($('modalClose')) $('modalClose').onclick = closeModal;
+    if ($('modalOverlay')) $('modalOverlay').addEventListener('click', function (e) { if (e.target === $('modalOverlay')) closeModal(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
     // 版本路径切换
@@ -169,11 +169,11 @@
         $('installPath').textContent = 'C:\\Program Files\\Corel\\CorelDRAW Graphics Suite\\' + v + '\\Programs64\\Addons\\ajie\\orc\\ai\\';
       };
     });
-    $('btnCopyPath').onclick = function () {
+    if ($('btnCopyPath')) $('btnCopyPath').onclick = function () {
       MD.copyText($('installPath').textContent).then(function () { toast('安装目录路径已复制 ✓', 'ok'); });
     };
 
-    $('btnLicense').onclick = function () {
+    if ($('btnLicense')) $('btnLicense').onclick = function () {
       openModal('MIT 开源许可证', '<p>本项目的运行时源码、宿主源码、知识库与插件 JSON 均以 MIT License 开源。</p>' +
         '<pre class="md-pre" style="margin-top:14px;background:#040b1e;border-radius:8px"><code>MIT License\n\nCopyright (c) 2026 晋天杰 (jintianjie)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.</code></pre>');
     };
@@ -190,6 +190,7 @@
 
   /* ---------------- 99% 互动 ---------------- */
   function initHeroPercent() {
+    if (!$('ringArc') || !$('onePercentBtn')) return;
     var pct = 99;
     var target = (state.site.hero && state.site.hero.bigPercent) || 99;
     var start = null;
@@ -389,6 +390,7 @@
 
   /* ---------------- 实验室：模拟生成与真实插件 ---------------- */
   function initLab() {
+    if (!$('lab') || !$('ideaInput')) return;
     var presets = window.LAB_PRESETS || [];
     var chipsHtml = presets.map(function (p) {
       return '<button class="idea-chip" data-pid="' + p.id + '">' + p.icon + ' ' + p.short + '</button>';
@@ -702,6 +704,7 @@
   }
 
   function initCdrSimCanvas() {
+    if (!$('cdrSimCanvas')) return;
     var cv = $('cdrSimCanvas');
     var ctx = cv.getContext('2d');
     cv.addEventListener('click', function (e) {
@@ -881,6 +884,7 @@
   }
 
   function initWorkshop() {
+    if (!$('workshop')) return;
     qsa('.ws-chip').forEach(function (c) {
       c.onclick = function () {
         qsa('.ws-chip').forEach(function (x) { x.classList.remove('active'); });
@@ -1054,6 +1058,7 @@
 
   /* ---------------- 插件画廊 ---------------- */
   function renderPlugins() {
+    if (!$('pluginGrid')) return;
     var cats = ['全部'];
     var prefOrder = ['排版与效率', '生产与标签', '色彩与图像', '文字与文本', '生态与协作'];
     prefOrder.forEach(function (c) { if (state.plugins.some(function (p) { return p.category === c; })) cats.push(c); });
@@ -1095,7 +1100,7 @@
     }).join('');
 
     qsa('#pluginGrid [data-doc]').forEach(function (b) {
-      b.onclick = function () { openDoc(b.getAttribute('data-doc')); document.getElementById('docs').scrollIntoView({ behavior: 'smooth' }); };
+      b.onclick = function () { gotoDocCenter(b.getAttribute('data-doc')); };
     });
     qsa('#pluginGrid [data-detail]').forEach(function (b) {
       b.onclick = function () {
@@ -1111,13 +1116,23 @@
             '<button class="btn btn-sm btn-outline" id="modalOpenDocBtn">在文档中心打开 .md</button></div>' +
             r.html);
           var btn = $('modalOpenDocBtn');
-          if (btn && p.docFile) btn.onclick = function () { closeModal(); openDoc(p.docFile); $('docs').scrollIntoView({ behavior: 'smooth' }); };
+          if (btn && p.docFile) btn.onclick = function () { closeModal(); gotoDocCenter(p.docFile); };
         });
       };
     });
   }
 
+  function gotoDocCenter(docFile) {
+    if ($('docs') && $('docsArticle')) {
+      openDoc(docFile);
+      $('docs').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      location.href = 'docs/index.html?doc=' + encodeURIComponent(docFile);
+    }
+  }
+
   function initPlugins() {
+    if (!$('pluginSearch') || !$('pluginGrid')) return;
     $('pluginSearch').addEventListener('input', function (e) { state.pluginQuery = e.target.value.trim(); renderPlugins(); });
     renderPlugins();
   }
@@ -1236,6 +1251,7 @@
   }
 
   function initDocsCenter() {
+    if (!$('docsSearch') || !$('docsList')) return;
     $('docsSearch').addEventListener('input', function (e) { state.docsQuery = e.target.value.trim(); renderDocsGroupsAndList(); });
     $('mdFileInput').addEventListener('change', function (e) { importLocalMdFiles(e.target.files); e.target.value = ''; });
     $('btnReloadDocs').onclick = function () {
@@ -1272,6 +1288,7 @@
   }
 
   function renderFaq() {
+    if (!$('faqList')) return;
     var md = (state.docsCache && (state.docsCache['常见问题FAQ.md'] || (BUNDLE.docs || {})['常见问题FAQ.md'])) || '';
     var items = [];
     var re = /^###\s+(.+)\n([\s\S]*?)(?=\n###\s+|$)/gm, m;
@@ -1292,6 +1309,7 @@
 
   /* ---------------- GitHub 目录树 ---------------- */
   function buildRepoTree() {
+    if (!$('repoTree')) return;
     var tree = [
       { name: 'knowledge-base', children: [
         { name: '知识库_阿杰JSON专版_v1.22_20261223.md', note: '投喂给 AI 的唯一主文件' },
@@ -1364,8 +1382,9 @@
       var docParam = params.get('doc');
       if (docParam) {
         setTimeout(function () {
+          if (!$('docsArticle')) { gotoDocCenter(docParam); return; }
           openDoc(docParam);
-          document.getElementById('docs').scrollIntoView();
+          if (document.getElementById('docs')) document.getElementById('docs').scrollIntoView();
         }, 500);
       }
     } catch (e) {}
